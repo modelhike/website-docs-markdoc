@@ -1,4 +1,5 @@
 import { Dynamic } from 'solid-js/web';
+import { highlightCode } from '../lib/highlight.mjs';
 import { CopyButton } from './copy-button';
 import { ModelLab } from './model-lab';
 
@@ -13,15 +14,32 @@ function Heading({ level, id, children }) {
   );
 }
 
+const languageLabels = {
+  sh: 'Shell',
+  bash: 'Shell',
+  shell: 'Shell',
+  text: 'Output',
+  json: 'JSON',
+  blood: 'Blood',
+  modelhike: 'ModelHike',
+  ts: 'TypeScript',
+  typescript: 'TypeScript',
+  powershell: 'PowerShell',
+  ps1: 'PowerShell',
+  teso: 'TemplateSoup',
+  ss: 'SoupyScript',
+};
+
 function CodeBlock({ children, 'data-language': language }) {
   const code = [children].flat(Infinity).join('');
+  const source = code.trimEnd();
   return (
     <div class="code-block">
       <div class="code-bar">
-        <span>{({ sh: 'Shell', bash: 'Shell', text: 'Output', json: 'JSON', blood: 'Blood', modelhike: 'ModelHike', ts: 'TypeScript' })[language] || language || 'Code'}</span>
-        <CopyButton code={code} />
+        <span>{languageLabels[language] || language || 'Code'}</span>
+        <CopyButton code={source} />
       </div>
-      <pre tabIndex={0}><code>{code.trimEnd()}</code></pre>
+      <pre tabIndex={0}><code innerHTML={highlightCode(source, language)} /></pre>
     </div>
   );
 }

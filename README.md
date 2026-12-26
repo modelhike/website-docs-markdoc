@@ -15,7 +15,7 @@ Open [localhost:3000](http://localhost:3000). From `docs/`, run `bun run build` 
 
 Write cross-package guides in `content/` and register their routes in `lib/pages.mjs`. Package reference routes in that manifest render the canonical Markdown files directly from `src/`. Update those files in their owning package and update the submodule revision when the changes are published.
 
-Pages support fenced code, tables, heading anchors, and the `callout` and `step` Markdoc tags. Give each page a clear outcome, put prerequisites before the first command, and show the expected result after commands a reader should verify.
+Pages support syntax-highlighted fenced code, tables, heading anchors, and the `callout` and `step` Markdoc tags. Fenced code is highlighted by `lib/highlight.mjs` with the ModelHike palette for `modelhike`, `blood`, `sh`, `powershell`, `ts`, `json`, `teso`, and `ss`. Give each page a clear outcome, put prerequisites before the first command, and show the expected result after commands a reader should verify.
 
 Run `bun --cwd docs run check` to validate the Markdoc schema, internal routes, and heading links without building the site.
 
