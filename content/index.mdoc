@@ -1,5 +1,5 @@
-{% hero title="Write a model." highlight="Generate code." description="Define entities, APIs, and workflows in a plain-text ModelHike file. Follow HelpDesk from its first entity to a running API and a verified ticket lifecycle." %}
-{% learning-path %}
+{% hero title="Write a model." highlight="Ship verified software." description="Describe entities, APIs, flows, and rules in plain text. Generate React, NestJS, or Spring Boot code — then verify its behavior before it ships." %}
+{% learning-path eyebrow="Hands-on path" meta="3 lessons · 1 model" %}
 ## Learn with HelpDesk
 
 1. [Write your first model](/guides/model/)
@@ -41,30 +41,42 @@ export interface Requester {
 {% /hero-example %}
 {% /hero %}
 
+{% pipeline eyebrow="How ModelHike works" title="One source model, from text to verified software" %}
+{% pipeline-stage index="01" title="Model" href="/guides/model/" description="Entities, relationships, APIs, flows, and rules in plain text." /%}
+{% pipeline-stage index="02" title="Validate" href="/reference/pipeline/" description="Typed diagnostics with exact source locations and fix hints." /%}
+{% pipeline-stage index="03" title="Generate" href="/blueprints/" description="Deterministic React, NestJS, and Spring Boot project scaffolds." /%}
+{% pipeline-stage index="04" title="Verify" href="/model-lab/" description="Bounded state exploration and counterexamples in your browser." /%}
+{% /pipeline %}
+
 ## Evaluate a change
 
-{% cards %}
-{% card title="Run the model lab" href="/model-lab/" %}
+{% cards layout="bento" %}
+{% card title="Run the model lab" href="/model-lab/" eyebrow="Interactive" tone="dark" size="wide" visual="lab" %}
 Edit HelpDesk, reproduce a diagnostic or invariant violation, and inspect the engine's evidence.
 {% /card %}
-{% card title="Review a model change" href="/guides/review-model-changes/" %}
+{% card title="Review a model change" href="/guides/review-model-changes/" eyebrow="Workflow" tone="light" visual="diff" %}
 Find affected references, compare generated code, and capture validation and preview output in CI.
+{% /card %}
+{% card title="Core concepts" href="/concepts/" eyebrow="Reference" tone="light" visual="layers" %}
+Understand models, validation, blueprints, and bounded verification before you start.
 {% /card %}
 {% /cards %}
 
 ## Find a command, syntax rule, or blueprint
 
-{% cards %}
-{% card title="Quickstart" href="/quickstart/" %}
+{% cards layout="resources" %}
+{% card title="Quickstart" href="/quickstart/" eyebrow="Build" %}
 Build the CLI and generate the HelpDesk React scaffold with Vite.
 {% /card %}
-{% card title="Choose a blueprint" href="/blueprints/" %}
+{% card title="Choose a blueprint" href="/blueprints/" eyebrow="Compare" %}
 Compare the generated React, NestJS, and Spring Boot projects.
 {% /card %}
-{% card title="Look up a command" href="/reference/cli/" %}
+{% card title="Look up a command" href="/reference/cli/" eyebrow="Reference" %}
 Find usage, options, examples, and exit codes for the ModelHike CLI.
 {% /card %}
-{% card title="Look up model syntax" href="/reference/dsl/" %}
+{% card title="Look up model syntax" href="/reference/dsl/" eyebrow="Syntax" %}
 Find the exact syntax for entities, relationships, flows, rules, and templates.
 {% /card %}
 {% /cards %}
+
+Questions about a concept or target? Read the [FAQ](/faq/) or start with [Core concepts](/concepts/).

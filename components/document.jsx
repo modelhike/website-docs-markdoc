@@ -40,11 +40,6 @@ function groupContains(group, page) {
 function Navigation({ page, activeGroup }) {
   return (
     <nav aria-label="Documentation">
-      <a class="nav-lab-card" href="/model-lab/">
-        <span class="nav-lab-kicker"><span class="nav-lab-dot" aria-hidden="true" />Interactive</span>
-        <strong>Model lab</strong>
-        <span class="nav-lab-sub">Run checks in your browser <span aria-hidden="true">→</span></span>
-      </a>
       {groups.map((group) => {
         const active = groupContains(group, page);
         const className = `nav-group${active ? ' nav-group-active' : ''}${group.collapsible ? ' nav-disclosure' : ''}`;
