@@ -1,0 +1,60 @@
+# Review model changes
+
+Review a HelpDesk refactor the way you would review an API change. Use the model to find affected references, compare rendered files, and decide which evidence belongs in the pull request.
+
+Run the commands from the repository root after [building the CLI](/quickstart/#get-the-repository-and-build-modelhike). The example renames `Requester` to `Reporter` in a separate copy.
+
+## Check the impact before editing
+
+```sh
+bin/modelhike what-depends-on Requester \
+  --input docs/public/examples/helpdesk.modelhike \
+  --change rename --new-name Reporter --format json
+```
+
+Inspect `breakingChanges` for `Ticket.requester`. The report includes both the property type and its resolved reference target. The command reports the impact of the proposed rename. It leaves the input file as it was.
+
+## Validate the revision and review generated files
+
+```sh
+mkdir -p out/helpdesk-review/revised
+sed 's/Requester/Reporter/g' docs/public/examples/helpdesk.modelhike \
+  > out/helpdesk-review/revised/helpdesk.modelhike
+
+bin/modelhike validate --input out/helpdesk-review/revised/helpdesk.modelhike
+bin/modelhike inspect Ticket --input out/helpdesk-review/revised/helpdesk.modelhike
+
+bin/modelhike generate --input docs/public/examples/helpdesk.modelhike \
+  --container HelpDesk --output out/helpdesk-review/before
+bin/modelhike generate --input out/helpdesk-review/revised/helpdesk.modelhike \
+  --container HelpDesk --output out/helpdesk-review/after
+
+git diff --no-index -- out/helpdesk-review/before/HelpDesk out/helpdesk-review/after/HelpDesk
+```
+
+The revised inspect result shows `Ref@Reporter`. In the generated diff, look for `Reporter.ts`, the revised import in `Ticket.ts`, and changes to mock data. `git diff --no-index` exits `1` when it finds differences.
+
+Review both the model change and the files it affects. Repeat the generation with the production blueprint if the change also ships in a REST or GraphQL service.
+
+## Run validation and preview in CI
+
+Use the repository's pinned Blood version and a fresh checkout. After building the CLI, run these commands as a CI step:
+
+```sh
+set -eu
+model=docs/public/examples/helpdesk.modelhike
+mkdir -p out/helpdesk-ci
+
+bin/modelhike validate --input "$model" --format json \
+  > out/helpdesk-ci/validation.json
+bin/modelhike dry-run --input "$model" --container HelpDesk --format json \
+  > out/helpdesk-ci/preview.json
+```
+
+Run CI with the same blueprint and target used for review. Archive both JSON files as job artifacts so reviewers can inspect diagnostics and the proposed file set. Validation warnings and errors produce nonzero exit codes. The preview records its generated files and leaves the project output path untouched.
+
+## Review behavioral changes separately
+
+Open the [model lab](/model-lab/), paste the revised model, and run the check with the same bounds as the baseline. For this rename, compare the reported lifecycle and any diagnostics. For a guard change, review the reachable states, blocked actions, and any counterexample. Keep the bounds with the report so a reviewer can reproduce it.
+
+Reviewers can use the model report to reason about lifecycle behavior. The [REST](/guides/helpdesk-example/) and [GraphQL](/guides/springboot/) walkthroughs show how to exercise the generated services separately.

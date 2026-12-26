@@ -1,0 +1,28 @@
+{
+  "name": "modelhike-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "engines": { "bun": ">=1.5.0" },
+  "scripts": {
+    "dev": "bun run build && bun run preview",
+    "preview": "bun scripts/serve.mjs",
+    "build": "bun run check && bun scripts/build-site.mjs",
+    "check": "bun scripts/check-content.mjs",
+    "smoke": "bun scripts/smoke-examples.mjs",
+    "smoke:model": "bun scripts/smoke-model-guide.mjs",
+    "smoke:lab": "bun scripts/smoke-model-lab.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@markdoc/markdoc": "^0.5.4",
+    "github-slugger": "^2.0.0",
+    "solid-js": "^1.9.9"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "babel-preset-solid": "^1.9.9"
+  }
+}

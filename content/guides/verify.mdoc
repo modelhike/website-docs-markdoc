@@ -1,0 +1,27 @@
+# Verify the HelpDesk lifecycle
+
+Use the completed HelpDesk model to simulate a ticket, inspect a blocked action, and see what happens when exploration reaches its limit.
+
+## Verify the completed model
+
+1. [Start the playground with HelpDesk](/playground/#start-the-playground). Confirm the selected fixture ends in `helpdesk`.
+2. Choose **Model** to see the parse result, then switch to **Verify**.
+3. Run **Verify** with the button on the right. At the default bounds, the result shows **All 7 states exhaustively verified**, **12 transitions**, and **0 invariant violations**.
+
+The state graph shows the ticket lifecycle from `OPEN` through `IN_PROGRESS` to `RESOLVED`. The state count also reflects the input values explored for urgency.
+
+## Simulate a ticket
+
+1. Choose **Simulate**. The initial ticket state is `OPEN`.
+2. Open **Custom / forbidden action**, enter trigger `resolve` and role `agent`, and click **Fire**. The timeline shows a rejection because a ticket can only be resolved from `IN_PROGRESS`. The ticket stays `OPEN`.
+3. Under **Next actions**, click **start** as `agent`, then click **resolve** as `agent`. The live state reaches `RESOLVED`.
+
+## See what a cutoff looks like
+
+Switch back to **Verify**, open **Bounds and options**, and set **Max states** to `2`. Click **Apply**. The result changes to **Bounded cutoff at 4 states**. The explorer finishes expanding the current state's transitions before stopping, so the reported count can exceed the threshold. Reopen **Bounds and options** and click **Reset** to restore the default exploration bounds.
+
+{% callout title="Read the verdict in context" %}
+The verdict applies to the supported behavior and input bounds of the selected model. A cutoff means the explorer hit its configured limit. Checking a generated application requires separate conformance evidence.
+{% /callout %}
+
+[Write the HelpDesk lifecycle yourself](/guides/model-behavior/) · [Behavioral verification reference](/reference/verification/#behavioral-verification)

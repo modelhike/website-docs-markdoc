@@ -1,0 +1,82 @@
+# Run the HelpDesk GraphQL API
+
+Generate the GraphQL version of the HelpDesk Support service. Use the same model as the [REST example](/guides/helpdesk-example/) to create a requester and a linked ticket.
+
+## Prerequisites
+
+[Build the ModelHike CLI](/quickstart/#get-the-repository-and-build-modelhike). Install JDK 17 and have `mongod` available locally. The build needs access to the Gradle distribution and dependency repositories.
+
+{% step number=1 %}
+## Preview the Java project
+
+Run from the repository root:
+
+```sh
+bin/modelhike dry-run --input docs/public/examples/helpdesk.modelhike \
+  --container HelpDesk --blueprint api-springboot-monorepo
+```
+
+The preview lists **37 files**, including the Gradle wrapper and the Support GraphQL schema.
+{% /step %}
+
+{% step number=2 %}
+## Generate and inspect the schema
+
+```sh
+bin/modelhike generate --input docs/public/examples/helpdesk.modelhike \
+  --container HelpDesk --blueprint api-springboot-monorepo --output out/helpdesk-spring
+
+cd out/helpdesk-spring/HelpDesk
+cat base-services/support/resources/graphql/support.graphqls
+```
+
+Look for queries such as `listTickets` and mutations such as `addTicket`. The generated request examples are under `base-services/support/src/com/example/support/`, in the `requester/Apis.http` and `ticket/Apis.http` files.
+{% /step %}
+
+{% step number=3 %}
+## Build the Support application
+
+Set `JAVA_HOME` to your JDK 17 installation, then run from `out/helpdesk-spring/HelpDesk`:
+
+```sh
+sh ./gradlew :base-services:support:build
+```
+
+Expect `BUILD SUCCESSFUL` and `base-services/support/build/libs/support-1.0.0.jar`. Invoking through `sh` works with the file permissions used by the current publisher.
+{% /step %}
+
+{% step number=4 %}
+## Start MongoDB and the GraphQL service
+
+In a second terminal, start [the local MongoDB instance from the NestJS guide](/guides/helpdesk-example/#start-mongodb-and-the-support-service). If it's already running on port `27029`, reuse it.
+
+From `out/helpdesk-spring/HelpDesk`, run the generated jar with JDK 17. This example uses MongoDB, so disable automatic SQL connection setup for this run.
+
+```sh
+"$JAVA_HOME/bin/java" -jar base-services/support/build/libs/support-1.0.0.jar \
+  --server.address=127.0.0.1 --server.port=4102 \
+  --spring.data.mongodb.uri=mongodb://127.0.0.1:27029/modelhike_helpdesk_spring_docs \
+  --spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration
+```
+
+Wait for `Started App` and leave the process running.
+{% /step %}
+
+{% step number=5 %}
+## Create a requester and its ticket
+
+```sh
+curl --fail-with-body --json '{"query":"mutation { addRequester(input: { id: \"helpdesk-requester-01\", email: \"ada@example.com\", displayName: \"Ada Lovelace\" }) { id email displayName } }"}' \
+  http://127.0.0.1:4102/graphql
+
+curl --fail-with-body --json '{"query":"mutation { addTicket(input: { id: \"helpdesk-ticket-01\", title: \"Cannot access the help center\", requester: { ref: \"helpdesk-requester-01\", display: \"Ada Lovelace\" }, urgency: 1 }) { id title requester { ref display } urgency } }"}' \
+  http://127.0.0.1:4102/graphql
+
+curl --fail-with-body --json '{"query":"{ listTickets { id title requester { ref display } urgency } }"}' \
+  http://127.0.0.1:4102/graphql
+```
+
+The first mutation returns Ada under `data.addRequester`. The second returns `data.addTicket` with ID `helpdesk-ticket-01`. The list query returns that ticket under `data.listTickets` and shows `requester.ref` as `helpdesk-requester-01`. Inspect the JSON for an `errors` field if a request fails. Stop the service with Ctrl-C when done.
+{% /step %}
+
+See the [Spring Boot blueprint catalog](/blueprints/catalog/#api-springboot-monorepo--spring-boot-reactive-java--graphql) for the generated project layout and deployment considerations.

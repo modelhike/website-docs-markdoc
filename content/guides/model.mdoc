@@ -1,0 +1,159 @@
+# Write your first model
+
+Start with a blank file and model a small help desk. You'll define a requester, give tickets a relationship to that requester, then choose which operations to expose for tickets. After each edit, you'll check what ModelHike understood or generated.
+
+If you'd like to run the finished version first, open the [complete HelpDesk example](/guides/helpdesk-example/).
+
+You can read the model and its output before installing anything. To run the commands, [build the CLI](/quickstart/#get-the-repository-and-build-modelhike) and work from the repository root.
+
+{% step number=1 %}
+## Start with one entity
+
+A help desk needs to know who reported an issue. A requester has an ID and an email address. Their display name is optional.
+
+Create a folder for the tutorial:
+
+```sh
+mkdir -p out/learn-modeling
+```
+
+Save this complete model as `out/learn-modeling/helpdesk.modelhike`.
+
+```modelhike
+===
+HelpDesk #blueprint(web-react-app)
+====
++ Support
+
+=== Support ===
+
+Requester
+=========
+** id: ID
+* email: String
+- display Name: String
+```
+
+Read it from the outside in:
+
+| Model lines | What they declare |
+| --- | --- |
+| The lines around `HelpDesk #blueprint(web-react-app)` | A **container** named `HelpDesk`. A container groups modules and selects a blueprint, which controls the generated files. |
+| `+ Support` and `=== Support ===` | The first line includes the `Support` module in the container. The second declares that module. Entity definitions below it belong to `Support`. |
+| `Requester` and its `=========` underline | An **entity** representing a record the application tracks. |
+| `** id: ID` | A primary key with type `ID`. |
+| `* email: String` and `- display Name: String` | A required field and an optional field in the model. |
+
+Validate the file and generate the frontend:
+
+```sh
+bin/modelhike validate --input out/learn-modeling/helpdesk.modelhike
+bin/modelhike generate --input out/learn-modeling/helpdesk.modelhike \
+  --container HelpDesk --output out/learn-modeling/frontend
+```
+
+Expect `Valid: yes` and `Generated files: 11`. Open `out/learn-modeling/frontend/HelpDesk/src/types/Requester.ts`:
+
+```ts
+export interface Requester {
+  id: string;
+  email: string;
+  displayName: string;
+}
+```
+
+The React blueprint maps `ID` to a TypeScript `string` and normalizes `display Name` to `displayName`. This blueprint emits all three fields in its interface. To check which fields the model itself marks as required, inspect the model with the CLI.
+{% /step %}
+
+{% step number=2 %}
+## Add a related entity
+
+Each ticket needs a title and a requester. Append this block to the same file, below the `Requester` fields. Keep both entities in `Support`.
+
+```modelhike
+Ticket
+======
+** id: ID
+* title: String
+* requester: Reference@Requester
+- urgency: Int
+```
+
+Read `Reference@Requester` as “this field refers to a requester.” The name after `@` must resolve to a type in the model. Use `Int` here because urgency is a whole number.
+
+```sh
+bin/modelhike validate --input out/learn-modeling/helpdesk.modelhike
+bin/modelhike inspect Ticket --input out/learn-modeling/helpdesk.modelhike
+bin/modelhike generate --input out/learn-modeling/helpdesk.modelhike \
+  --container HelpDesk --output out/learn-modeling/frontend
+```
+
+Inspect shows `requester: Ref@Requester [yes]` and `urgency: Int [no]`, where `[yes]` marks a required property. Generation now reports **12 files**. The new `src/types/Ticket.ts` under the generated `HelpDesk` directory contains:
+
+```ts
+export interface Ticket {
+  id: string;
+  title: string;
+  requester: Partial<import('./Requester').Requester>;
+  urgency: number;
+}
+```
+
+The reference becomes a partial view of the target entity in this React blueprint. In the generated `src/data/mockData.ts`, the ticket examples contain requester objects.
+{% /step %}
+
+{% step number=3 %}
+## Choose the ticket API operations
+
+Support staff need to create tickets and read them back. Append this block immediately below the fields of `Ticket` so that it attaches to that entity.
+
+```modelhike
+# APIs ["/ticket"]
+@ apis:: create, list, get-by-id
+#
+```
+
+The opening line begins an attached API section. The `@ apis::` line lists the operations. The final `#` closes the section.
+
+```sh
+bin/modelhike inspect Ticket --input out/learn-modeling/helpdesk.modelhike
+bin/modelhike generate --input out/learn-modeling/helpdesk.modelhike \
+  --container HelpDesk --blueprint api-nestjs-monorepo \
+  --output out/learn-modeling/rest
+```
+
+Under **APIs** in the inspect result, look for:
+
+```text
+- create: addTicket
+- list: listTickets
+- getById: getTicketById
+```
+
+The second command selects the NestJS blueprint for this run. Open `out/learn-modeling/rest/HelpDesk/apps/support/src/ticket/requests.http`. It shows a POST, a list GET, and a GET by ID. The generated `crud/` directory beside it contains three corresponding implementations. The model still selects React for commands that omit `--blueprint`.
+{% /step %}
+
+{% step number=4 %}
+## Try a mistake and read the diagnostic
+
+Temporarily change `Reference@Requester` to `Reference@Requesterr`. Run validation again.
+
+```sh
+bin/modelhike validate --input out/learn-modeling/helpdesk.modelhike
+```
+
+Expect `W301`. It names the unknown type, the `requester` property on `Ticket`, and the source location. Restore `Reference@Requester` and rerun validation. You should see `Valid: yes`.
+{% /step %}
+
+## Model a new requirement yourself
+
+Try this HelpDesk requirement: agents need to classify each ticket. A category has an ID and a name. Every ticket belongs to one category.
+
+1. Copy your HelpDesk file to `out/learn-modeling/helpdesk-practice.modelhike`. Keep the original for the behavior lesson.
+2. In the copy, add a `Category` entity under `Support`. Choose the primary key and the required name field.
+3. Add a required reference from `Ticket` to `Category`. Put the new property above the ticket API block.
+4. Validate the copy, inspect `Ticket`, and preview the `HelpDesk` container. Predict the new TypeScript filename before you look.
+
+You're done when inspect shows `category: Ref@Category [yes]` and the React preview lists `src/types/Category.ts`.
+
+[Add a workflow and a business rule](/guides/model-behavior/) · [Look up the core model syntax](/reference/dsl/model/)

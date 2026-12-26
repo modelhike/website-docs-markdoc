@@ -1,0 +1,65 @@
+# Add behavior to your model
+
+Use the HelpDesk model from [Write your first model](/guides/model/) to describe how a ticket moves through support. Then add a business rule, see a counterexample, and change the model so the invalid action is rejected.
+
+The [complete HelpDesk example](/guides/helpdesk-example/) has the finished file in one block. Use the [model lab](/model-lab/) to try the counterexample directly in these docs.
+
+## Add a ticket lifecycle
+
+Append this block below the ticket API section in `out/learn-modeling/helpdesk.modelhike`. The `>` underline declares a flow inside the current module.
+
+```modelhike
+Ticket Lifecycle
+>>>>>>>>>>>>>>>>
+state OPEN
+state IN_PROGRESS
+state RESOLVED
+[*] --> OPEN
+\__ OPEN -> IN_PROGRESS : start [agent]
+\__ IN_PROGRESS -> RESOLVED : resolve [agent]
+```
+
+`[*] --> OPEN` sets the initial state. Read the first transition as “an agent can start an open ticket, which moves it to in progress.” The word after the colon is the trigger. Square brackets list the permitted roles.
+
+## Predict and check the paths
+
+Before running it, predict whether an agent can resolve a ticket while it is still open.
+
+1. [Start the playground](/playground/#start-the-playground). Choose **+ Blank model** from the fixture menu.
+2. Paste the entire HelpDesk file into **Model source**. Click the **Verify** run button. In the state graph, look for `OPEN → IN_PROGRESS → RESOLVED`.
+3. Switch to **Simulate**. From `OPEN`, the next action is **start**. Click it, then click **resolve**. The live state reaches `RESOLVED`. Use **Reset** to return to `OPEN`.
+
+The model allows `resolve` from `IN_PROGRESS`. To allow a direct path, you would need to declare a separate transition beginning at `OPEN`.
+
+## Add a business rule and find a counterexample
+
+In the `Ticket` entity, replace the `urgency` field with this line:
+
+```modelhike
+- urgency: Int { urgency >= 0 }
+```
+
+The expression in braces is a **field constraint**. It says what must be true whenever the field has a value. Paste the updated file into the playground, switch to **Verify**, and run it again with the default bounds. Look for **Invariant violated in 1 step**. The witness shows that `start` can leave a ticket with `urgency=-1`.
+
+The field constraint describes what values are valid. A transition guard gives an action a condition it must meet before it can change the state.
+
+## Guard both transitions
+
+Replace the two transition lines with these:
+
+```modelhike
+\__ OPEN -> IN_PROGRESS : start {urgency >= 0} [agent]
+\__ IN_PROGRESS -> RESOLVED : resolve {urgency >= 0} [agent]
+```
+
+Paste the revised model and verify again with the same bounds. The playground should report **Verified** and **0 invariant violations**. Open **Transitions & rejected attempts** to see the negative input being blocked. The conditions appear on both transitions because the playground explores input values at each step.
+
+{% callout title="What the result covers" %}
+This checks reachable behavior in the model within the selected bounds. The `web-react-app` blueprint generates the frontend scaffold. To enforce these transitions in a running application, implement and test the behavior in the application.
+{% /callout %}
+
+## Try a change of your own
+
+Add a `CANCELLED` state. Let an `agent` cancel an `OPEN` ticket with the same nonnegative urgency guard. Predict whether you can cancel after starting work, then check the graph or simulator. Your change is complete when `CANCELLED` is reachable from `OPEN` and the model still verifies at the same bounds.
+
+Use the [flow specification](/reference/dsl/flows/) for lifecycle syntax and the [rules specification](/reference/dsl/rules/) when you need a named decision with inputs and outputs.

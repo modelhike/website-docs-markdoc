@@ -1,0 +1,56 @@
+# Troubleshooting
+
+## Blood refuses the workspace toolchain pin
+
+Run `blood --version` and use **0.0.22** for this checkout. Newer compilers can reject the pin or the dependency lock. See the [quickstart prerequisites](/quickstart/#prerequisites).
+
+If a dependency error asks you to fetch packages, run `scripts/workspace pkg fetch` from the repository root with the pinned compiler.
+
+## Preflight can't find a blueprint
+
+Check the selected container's `#blueprint(name)` tag and compare the name with the output of `bin/modelhike list-blueprints`. When you pass `--blueprint` explicitly, include `--container` to identify the container to render.
+
+## The generated index.html opens a blank page
+
+Start Vite from the generated project root, then open the printed localhost URL. The source HTML references a TypeScript entry point that Vite transpiles.
+
+```sh
+cd out/helpdesk-react/HelpDesk
+bun install
+bun --bun run dev
+```
+
+## The HelpDesk production build reports TS2304
+
+If the generated `src/types/Ticket.ts` contains an undeclared `Reference`, rebuild the CLI with the current blueprint, generate into a fresh output directory, and run `bun --bun run build` there. The generated `requester` property should use `Partial<import('./Requester').Requester>`.
+
+## Find a model diagnostic
+
+Run validation with `--format json` to see the diagnostic codes and any available locations or suggestions. Look up a code in the [diagnostic catalog](/reference/pipeline/#diagnostic-code-catalog).
+
+## Preflight reports W301 for a type name
+
+For a HelpDesk model that refers to `Requesterr` when it declares `Requester`, use the JSON diagnostics to locate the property. Preview the repair, then apply the corrected spelling in your source.
+
+```sh
+bin/modelhike validate --input path/to/model.modelhike --format json
+bin/modelhike fix --input path/to/model.modelhike --codes W301
+```
+
+Rerun validation and preflight after you save the fix. The repair prints the corrected model. See the [fix command](/reference/cli/#fix) for exact behavior.
+
+## The NestJS service starts but the request fails
+
+Confirm that MongoDB is still listening on the port in `DATABASE_URL` and that `DATABASE_NAME` is set in the service process. The HelpDesk endpoints are `/api/v1/requester` and `/api/v1/ticket`. Check the response JSON for the application status and the service log for database connection errors. [Run the verified NestJS example](/guides/nestjs/).
+
+## The Spring Boot service asks for a SQL connection
+
+The generated Support build includes optional R2DBC support. For the MongoDB-only HelpDesk example, pass the R2DBC exclusion shown in [Start MongoDB and the GraphQL service](/guides/springboot/#start-mongodb-and-the-graphql-service). For a project that uses SQL, configure its R2DBC connection instead.
+
+## The Spring Boot wrapper cannot download Gradle
+
+Read the distribution URL in `gradle/wrapper/gradle-wrapper.properties`. Confirm that your network can reach that URL and its redirect target. If Gradle 7.6 is already installed, you can run the same Support build with it from the generated workspace root:
+
+```sh
+gradle :base-services:support:build
+```

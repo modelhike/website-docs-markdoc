@@ -1,0 +1,86 @@
+# Quickstart
+
+Build the ModelHike CLI, validate the [HelpDesk model](/examples/helpdesk.modelhike), and generate and run a React scaffold. HelpDesk defines requesters, tickets, and a ticket lifecycle. Its container selects the `web-react-app` blueprint.
+
+## Prerequisites
+
+- Blood **0.0.22** and Clang **16 or newer**. Get the build for your platform from the [pinned Blood release](https://github.com/anomalyco/blood/releases/tag/v0.0.22).
+- A POSIX shell on macOS arm64, Linux x86-64-v3 or arm64, or Windows with WSL. If you’re on Windows, follow the [Windows setup guide](/windows/) before starting Step 1.
+- [Bun 1.5 or later](https://bun.sh/docs/installation) for installing and running the generated frontend.
+
+{% step number=1 %}
+## Get the repository and build ModelHike
+
+Run these commands from a directory where you keep your projects. If you already have a clone, enter it and start with `git submodule update`.
+
+```sh
+git clone https://github.com/modelhike/modelhike-monorepo.git
+cd modelhike-monorepo
+git submodule update --init --recursive
+
+blood --version
+mkdir -p bin
+scripts/workspace pkg fetch
+scripts/workspace build modelhike_cli.main -o ../bin/modelhike
+```
+
+You should see `blood 0.0.22` and `ok: built modelhike_cli.main`. Run the next steps from the repository root.
+{% /step %}
+
+{% step number=2 %}
+## Validate the model and check readiness
+
+```sh
+bin/modelhike validate --input docs/public/examples/helpdesk.modelhike
+bin/modelhike preflight --input docs/public/examples/helpdesk.modelhike
+```
+
+Validation should report `Valid: yes` and zero diagnostics. Preflight should report `Ready: yes` and show `HelpDesk → web-react-app`.
+{% /step %}
+
+{% step number=3 %}
+## Preview and generate the files
+
+```sh
+bin/modelhike dry-run --input docs/public/examples/helpdesk.modelhike --container HelpDesk
+bin/modelhike generate --input docs/public/examples/helpdesk.modelhike \
+  --container HelpDesk --output out/helpdesk-react
+```
+
+The preview reports `Preview files: 12` and `Persisted: no`. Generation writes the 12 files under `out/helpdesk-react/HelpDesk/`, including `src/types/Requester.ts`, `src/types/Ticket.ts`, and `src/data/mockData.ts`.
+{% /step %}
+
+{% step number=4 %}
+## Run the generated frontend
+
+```sh
+cd out/helpdesk-react/HelpDesk
+bun install
+bun --bun run dev
+```
+
+Open the local URL Vite prints, typically [http://localhost:5173/](http://localhost:5173/). The React blueprint gives the scaffold the default heading **Example App**. The HelpDesk domain types are in `src/types/Requester.ts` and `src/types/Ticket.ts`. Vite compiles the React entry point when the browser requests it.
+
+{% callout title="Opening the HTML file directly?" %}
+Open the address from Vite in your browser. The generated `index.html` loads `/src/main.tsx`, a TypeScript module that needs Vite.
+{% /callout %}
+
+{% /step %}
+
+{% step number=5 %}
+## Build the production bundle
+
+Stop the Vite development server with Ctrl-C, then run this from the same directory:
+
+```sh
+bun --bun run build
+bun --bun run preview
+```
+
+A successful build writes `dist/index.html` and bundled assets. Open the preview URL printed by Vite, typically [http://localhost:4173/](http://localhost:4173/).
+
+{% /step %}
+
+## Read next
+
+[Write the HelpDesk model yourself](/guides/model/), [run its REST API](/guides/helpdesk-example/), or [verify the ticket lifecycle](/playground/).

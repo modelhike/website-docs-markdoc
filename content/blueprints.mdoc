@@ -1,0 +1,31 @@
+# Choose a blueprint
+
+A blueprint controls the files ModelHike generates from a container. The CLI ships with these three targets.
+
+| Blueprint | Use it to generate | Stack |
+| --- | --- | --- |
+| `web-react-app` | A frontend scaffold with types, mock data, and model-driven services or views when declared | Vite, React, TypeScript |
+| `api-nestjs-monorepo` | An API monorepo with CRUD operations | NestJS, TypeScript, MongoDB |
+| `api-springboot-monorepo` | A reactive API monorepo with GraphQL and custom operation stubs | Spring Boot, Java, GraphQL, Gradle |
+
+## See the available targets
+
+```sh
+bin/modelhike list-blueprints
+```
+
+## Select a blueprint
+
+Set `#blueprint(web-react-app)` on a container header, or pass `--blueprint <name>` alongside an explicit `--container <name>` when previewing or generating.
+
+{% callout title="Check the model against the target" %}
+Each blueprint expects different model declarations and supports different operations. Review the [catalog](/blueprints/catalog/) before switching stacks.
+{% /callout %}
+
+To change how a project renders, start with [Author a blueprint](/blueprints/authoring/).
+
+## Generate HelpDesk with each target
+
+- [Build the React frontend](/quickstart/)
+- [Run the NestJS API against MongoDB](/guides/nestjs/)
+- [Run the Spring Boot GraphQL service](/guides/springboot/)

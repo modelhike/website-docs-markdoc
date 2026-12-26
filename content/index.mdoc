@@ -1,0 +1,70 @@
+{% hero title="Write a model." highlight="Generate code." description="Define entities, APIs, and workflows in a plain-text ModelHike file. Follow HelpDesk from its first entity to a running API and a verified ticket lifecycle." %}
+{% learning-path %}
+## Learn with HelpDesk
+
+1. [Write your first model](/guides/model/)
+
+   Define a requester and a ticket, link them, and see how that relationship appears in the generated code.
+
+2. [Run the HelpDesk example](/guides/helpdesk-example/)
+
+   Generate the REST API from the complete model, then create and retrieve a ticket in MongoDB.
+
+3. [Verify ticket behavior](/guides/verify/)
+
+   Open the same model in the playground and see which actions move a ticket through its lifecycle.
+{% /learning-path %}
+
+{% hero-example %}
+```modelhike
+===
+HelpDesk #blueprint(web-react-app)
+====
++ Support
+
+=== Support ===
+
+Requester
+=========
+** id: ID
+* email: String
+- display Name: String
+```
+
+```ts
+export interface Requester {
+  id: string;
+  email: string;
+  displayName: string;
+}
+```
+{% /hero-example %}
+{% /hero %}
+
+## Evaluate a change
+
+{% cards %}
+{% card title="Run the model lab" href="/model-lab/" %}
+Edit HelpDesk, reproduce a diagnostic or invariant violation, and inspect the engine's evidence.
+{% /card %}
+{% card title="Review a model change" href="/guides/review-model-changes/" %}
+Find affected references, compare generated code, and capture validation and preview output in CI.
+{% /card %}
+{% /cards %}
+
+## Find a command, syntax rule, or blueprint
+
+{% cards %}
+{% card title="Quickstart" href="/quickstart/" %}
+Build the CLI and generate the HelpDesk React scaffold with Vite.
+{% /card %}
+{% card title="Choose a blueprint" href="/blueprints/" %}
+Compare the generated React, NestJS, and Spring Boot projects.
+{% /card %}
+{% card title="Look up a command" href="/reference/cli/" %}
+Find usage, options, examples, and exit codes for the ModelHike CLI.
+{% /card %}
+{% card title="Look up model syntax" href="/reference/dsl/" %}
+Find the exact syntax for entities, relationships, flows, rules, and templates.
+{% /card %}
+{% /cards %}

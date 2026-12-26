@@ -1,0 +1,15 @@
+# Try the model lab
+
+Edit the HelpDesk model and run ModelHike in your browser. Compare the working model with a broken reference and a missing guard. Every result comes from the same WebAssembly engine used by the [local playground](/playground/).
+
+{% model-lab /%}
+
+## How to read the result
+
+- **HelpDesk** explores the ticket lifecycle with both urgency guards.
+- **Missing guards** keeps the urgency invariant and removes the guards. Look for the shortest action that violates it.
+- **Broken reference** changes the target name to `Requesterr`. Select **Go to line 18** in the diagnostic to jump to the field.
+
+The exploration is bounded. Use **Model coverage** to see how the engine treated each construct and **Copy JSON** to share the exact report. A model check covers the model under the selected bounds. The [complete HelpDesk example](/guides/helpdesk-example/) shows how to run the generated REST service and test it with MongoDB.
+
+Next, [review a model change with the CLI](/guides/review-model-changes/) or [inspect the verification contract](/reference/verification/).
