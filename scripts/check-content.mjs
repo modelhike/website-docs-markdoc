@@ -1,10 +1,37 @@
 import { readFileSync, statSync } from 'node:fs';
 import { readPage } from '../lib/content.mjs';
+import { highlightCode } from '../lib/highlight.mjs';
+import { renderMarkdown } from '../lib/markdown.mjs';
 import { pages } from '../lib/pages.mjs';
 
 const documents = new Map(pages.map((page) => [page.href, readPage(page)]));
 const issues = [];
 if (documents.size !== pages.length) issues.push('Duplicate documentation route');
+
+const specSample = renderMarkdown('# Title\n\n<img src=x onerror=alert(1)>\n\n- `code` at playground.modelhike:18');
+if (specSample.includes('<img')) issues.push('markdown renderer must escape raw HTML');
+if (!specSample.includes('&lt;img')) issues.push('markdown renderer must preserve escaped HTML text');
+if (!specSample.includes('<h1>Title</h1>') || !specSample.includes('<code>code</code>')) issues.push('markdown renderer must render headings and inline code');
+if (!specSample.includes('data-line="18"')) issues.push('markdown renderer must render source line links');
+
+function decodeHighlighted(html) {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&amp;', '&');
+}
+
+function walkCodeBlocks(node, visit) {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const child of node) walkCodeBlocks(child, visit);
+    return;
+  }
+  if (node.name === 'CodeBlock') visit(node);
+  walkCodeBlocks(node.children, visit);
+}
 
 const helpdesk = readFileSync(new URL('../public/examples/helpdesk.modelhike', import.meta.url));
 for (const path of [
@@ -18,8 +45,16 @@ for (const path of [
   }
 }
 
-for (const { page, headings, links, issues: contentIssues } of documents.values()) {
+for (const { page, headings, links, issues: contentIssues, tree } of documents.values()) {
   issues.push(...contentIssues.map((issue) => `${page.source}: ${issue}`));
+  walkCodeBlocks(tree, (block) => {
+    const language = block.attributes['data-language'];
+    const source = block.children.join('').trimEnd();
+    const highlighted = highlightCode(source, language);
+    if (decodeHighlighted(highlighted) !== source) {
+      issues.push(`${page.source}: syntax highlighting changed the content of a ${language || 'plain'} code block`);
+    }
+  });
   const headingCount = headings.filter(({ level }) => level === 1).length;
   if (headingCount !== (page.href === '/' ? 0 : 1)) {
     issues.push(`${page.source}: expected ${page.href === '/' ? 'no Markdown H1 (the hero sets it)' : 'one H1'}`);

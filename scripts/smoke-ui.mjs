@@ -1,0 +1,316 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { chromium, firefox, webkit } from 'playwright';
+
+const directory = fileURLToPath(new URL('../', import.meta.url));
+const port = Number(process.env.SMOKE_UI_PORT || 3100);
+const origin = `http://127.0.0.1:${port}`;
+const browserName = process.env.SMOKE_UI_BROWSER || 'chromium';
+const browserType = { chromium, firefox, webkit }[browserName];
+if (!browserType) throw new Error(`Unsupported SMOKE_UI_BROWSER: ${browserName}`);
+const supportsClipboard = browserName === 'chromium';
+
+const server = spawn(process.execPath, ['scripts/serve.mjs'], {
+  cwd: directory,
+  env: { ...process.env, PORT: String(port) },
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+
+async function waitForServer() {
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`${origin}/`);
+      if (response.ok) return;
+    } catch {
+      // Server is still starting.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error(`Preview server did not start on ${origin}`);
+}
+
+const errors = [];
+const browser = await browserType.launch({ headless: true });
+
+try {
+  await waitForServer();
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    ...(supportsClipboard ? { permissions: ['clipboard-read', 'clipboard-write'] } : {}),
+  });
+  const page = await context.newPage();
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+  });
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+
+  // Static-first guide page + lazy search island.
+  await page.goto(`${origin}/guides/model/`);
+  assert.equal(await page.locator('#docs-page').count(), 0, 'static pages must not embed docs-page JSON');
+  assert.ok(await page.locator('.code-block code span').count() > 0, 'code blocks should be highlighted');
+  assert.equal(await page.locator('.search-island, #search-island').count(), 1);
+
+  // Page actions and copy feedback.
+  if (supportsClipboard) {
+    await page.locator('.page-rail [data-copy-page]').click();
+    await page.waitForFunction(() => document.querySelector('.page-rail [data-copy-page]')?.textContent === 'Copied');
+    assert.ok((await page.evaluate(() => navigator.clipboard.readText())).includes('Write your first model'));
+    await page.locator('.code-block .copy-button').first().click();
+    await page.waitForFunction(() => document.querySelector('.code-block .copy-button')?.textContent === 'Copied');
+    assert.ok((await page.evaluate(() => navigator.clipboard.readText())).includes('mkdir -p out/learn-modeling'));
+  }
+
+  // Active TOC scrollspy.
+  await page.evaluate(() => document.getElementById('add-a-related-entity')?.scrollIntoView());
+  await page.waitForFunction(() => document.querySelector('.contents a[aria-current="location"]')?.textContent === 'Add a related entity');
+  assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some((entry) => /search-island/.test(entry.name))), false, 'search chunk should be lazy');
+  const shortcut = process.platform === 'darwin' ? 'Meta+K' : 'Control+K';
+  await page.keyboard.press(shortcut);
+  await page.locator('.search-dialog[open]').waitFor();
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => /search-island/.test(entry.name)));
+  const input = page.locator('.search-dialog input');
+  assert.equal(await input.evaluate((element) => element === document.activeElement), true, 'search input should be focused');
+  await input.fill('zzzzzz');
+  await page.locator('.search-status').filter({ hasText: 'No results found' }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.search-dialog[open]').waitFor({ state: 'detached' });
+  await page.keyboard.press(shortcut);
+  await page.locator('.search-dialog[open]').waitFor();
+  await input.fill('model lab');
+  await page.locator('.search-results [role="option"]').first().waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('.search-results mark').length > 0);
+  assert.ok(await page.locator('.search-results mark').count() > 0, 'search results should highlight matches');
+  const firstHref = await page.locator('.search-results [role="option"] a').first().getAttribute('href');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('.search-results [role="option"]').nth(1).getAttribute('aria-selected'), 'true');
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await page.locator('.search-results [role="option"]').nth(0).getAttribute('aria-selected'), 'true');
+  await page.keyboard.press('Enter');
+  await page.waitForURL((url) => url.pathname === '/model-lab/');
+  assert.ok(firstHref.startsWith('/model-lab/'), 'first search result should point at the model lab');
+
+  // Model lab island, editor, and evidence tabs.
+  await page.locator('#model-lab-island[data-hydrated="true"]').waitFor();
+  const textarea = page.locator('#lab-model');
+  const initialSource = await textarea.inputValue();
+  assert.ok(initialSource.includes('HelpDesk #blueprint(web-react-app)'));
+  if (supportsClipboard) {
+    await page.locator('.lab-panel-title .copy-button').first().click();
+    await page.waitForFunction(() => document.querySelector('.lab-panel-title .copy-button')?.textContent === 'Copied');
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), initialSource);
+  }
+  const overlayMatches = await page.evaluate(() => {
+    const lines = [...document.querySelectorAll('.lab-highlight .lab-line')].map((line) => line.textContent.replace(/\u00a0/g, ' '));
+    const textareaValue = document.querySelector('#lab-model').value;
+    return lines.join('\n') === textareaValue.split('\n').join('\n');
+  });
+  assert.equal(overlayMatches, true, 'editor overlay should match textarea text');
+  const tokenColors = await page.evaluate(() => {
+    const overlay = document.querySelector('.lab-highlight');
+    const name = overlay.querySelector('.mh-name');
+    const comment = overlay.querySelector('.mh-cmt');
+    return {
+      base: getComputedStyle(overlay).color,
+      name: name ? getComputedStyle(name).color : null,
+      comment: comment ? getComputedStyle(comment).color : null,
+    };
+  });
+  assert.ok(tokenColors.name && tokenColors.name !== tokenColors.base, 'editor should color ModelHike names');
+  assert.ok(tokenColors.comment && tokenColors.comment !== tokenColors.base, 'editor should color ModelHike comments');
+  const scrollSynced = await page.evaluate(() => {
+    const textareaElement = document.querySelector('#lab-model');
+    textareaElement.scrollTop = 160;
+    textareaElement.dispatchEvent(new Event('scroll'));
+    return document.querySelector('.lab-highlight').scrollTop;
+  });
+  assert.ok(scrollSynced > 0, 'editor overlay scroll should sync');
+  await textarea.fill(`${initialSource}\n// ui smoke`);
+  assert.equal(await page.locator('.lab-highlight .lab-line').last().textContent(), '// ui smoke');
+  assert.equal(await page.locator('.lab-scenarios .lab-custom-scenario').getAttribute('aria-pressed'), 'true');
+  await page.locator('.lab-scenarios button').filter({ hasText: 'HelpDesk' }).click();
+  assert.equal(await textarea.inputValue(), initialSource);
+
+  await page.locator('.lab-run-button').click();
+  await page.locator('.lab-verdict').filter({ hasText: 'Verified within bounds' }).waitFor();
+  assert.equal(await page.locator('.lab-metrics dd').count(), 4);
+  assert.equal(await page.locator('.lab-help-link').getAttribute('href'), '/model-lab/#how-to-read-the-result');
+  assert.ok((await page.locator('.lab-tab-hint').textContent()).includes('Checks reachable states'));
+  if (supportsClipboard) {
+    await page.locator('.lab-panel-title .copy-button').nth(1).click();
+    await page.waitForFunction(() => document.querySelectorAll('.lab-panel-title .copy-button')[1]?.textContent === 'Copied');
+    const payload = JSON.parse(await page.evaluate(() => navigator.clipboard.readText()));
+    assert.ok(payload.verification && payload.explain && payload.preview && payload.simulation);
+  }
+  await page.locator('.lab-bound select').nth(1).selectOption('4');
+  await page.locator('.lab-status').filter({ hasText: 'The model or bounds changed.' }).waitFor();
+  await page.locator('.lab-bound select').nth(1).selectOption('12');
+  await page.locator('.lab-bound select').nth(0).selectOption('2');
+  await page.locator('.lab-run-button').click();
+  await page.locator('.lab-verdict').filter({ hasText: 'Exploration cut off' }).waitFor();
+  await page.locator('.lab-bound select').nth(0).selectOption('64');
+  await page.locator('.lab-run-button').click();
+  await page.locator('.lab-verdict').filter({ hasText: 'Verified within bounds' }).waitFor();
+  const tabs = page.locator('.lab-tab-list [role="tab"]');
+  assert.deepEqual(await tabs.allTextContents(), ['Verification', 'Simulate', 'Specification', 'Harness']);
+  await tabs.filter({ hasText: 'Verification' }).focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await tabs.filter({ hasText: 'Simulate' }).getAttribute('aria-selected'), 'true');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await tabs.filter({ hasText: 'Verification' }).getAttribute('aria-selected'), 'true');
+
+  // Specification + line link.
+  await tabs.filter({ hasText: 'Specification' }).click();
+  await page.locator('.lab-spec h2').first().waitFor();
+  assert.ok(await page.locator('.lab-spec [data-line]').count() > 0, 'specification should expose line links');
+  await page.locator('.lab-spec [data-line]').first().click();
+  assert.equal(await textarea.evaluate((element) => element === document.activeElement), true, 'line link should focus the editor');
+  assert.ok(await textarea.evaluate((element) => element.selectionEnd > element.selectionStart), 'line link should select a line');
+
+  // Harness + download/copy controls.
+  await tabs.filter({ hasText: 'Harness' }).click();
+  await page.locator('.lab-code code span').first().waitFor();
+  assert.ok(await page.locator('.lab-code code span').count() > 0, 'harness should be highlighted');
+  assert.equal(await page.locator('.lab-harness-actions .copy-button').count(), 2);
+  if (supportsClipboard) {
+    await page.locator('.lab-harness-actions .copy-button').first().click();
+    await page.waitForFunction(() => document.querySelector('.lab-harness-actions .copy-button')?.textContent === 'Copied');
+    assert.ok((await page.evaluate(() => navigator.clipboard.readText())).startsWith('// generated by modelhike'));
+  }
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('.lab-download').click(),
+  ]);
+  assert.equal(download.suggestedFilename(), 'modelhike-conformance.js');
+
+  // Simulate flow.
+  await tabs.filter({ hasText: 'Simulate' }).click();
+  await page.locator('.lab-sim-hero').waitFor();
+  assert.ok((await page.locator('.lab-tab-hint').textContent()).includes('Walk one event trace'));
+  assert.ok((await page.locator('.lab-sim-hero').textContent()).includes('Ticket Lifecycle:OPEN'));
+  await page.locator('.lab-chip-button').filter({ hasText: /^-1$/ }).first().click();
+  await page.locator('.lab-transition').filter({ hasText: 'start' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.lab-timeline-step').length > 1);
+  assert.ok((await page.locator('.lab-timeline').textContent()).includes('Rejected'));
+  await page.locator('.lab-sim-actions button').filter({ hasText: 'Reset' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.lab-timeline-step').length === 1);
+  await page.locator('.lab-input-row input').fill('1');
+  await page.locator('.lab-transition').filter({ hasText: 'start' }).click();
+  await page.waitForFunction(() => document.querySelector('.lab-sim-hero')?.textContent.includes('IN_PROGRESS'));
+  await page.locator('.lab-sim-actions button').filter({ hasText: 'Undo' }).click();
+  await page.waitForFunction(() => document.querySelector('.lab-sim-hero')?.textContent.includes('Ticket Lifecycle:OPEN'));
+  await page.locator('.lab-transition').filter({ hasText: 'start' }).click();
+  await page.waitForFunction(() => document.querySelector('.lab-sim-hero')?.textContent.includes('IN_PROGRESS'));
+  await page.locator('.lab-transition').filter({ hasText: 'resolve' }).click();
+  await page.waitForFunction(() => document.querySelector('.lab-sim-hero')?.textContent.includes('RESOLVED'));
+  await page.locator('.lab-timeline-step').filter({ hasText: 'start [agent]' }).locator('.lab-link-button').click();
+  await page.waitForFunction(() => document.querySelector('.lab-sim-hero')?.textContent.includes('IN_PROGRESS'));
+  await page.locator('.lab-sim-actions button').filter({ hasText: 'Reset' }).click();
+  await page.waitForFunction(() => document.querySelector('.lab-sim-hero')?.textContent.includes('Ticket Lifecycle:OPEN'));
+  await page.locator('.lab-custom summary').click();
+  await page.locator('.lab-custom-form input').first().fill('resolve');
+  await page.locator('.lab-custom-form button').click();
+  await page.waitForFunction(() => document.querySelectorAll('.lab-timeline-step').length > 1);
+  assert.ok((await page.locator('.lab-timeline').textContent()).includes('Rejected'));
+
+  // Stale state disables simulation controls.
+  await textarea.fill(`${initialSource}\n// changed`);
+  await page.locator('.lab-tab-panel').filter({ hasText: 'Run checks again to simulate this model.' }).waitFor();
+
+  // Diagnostics scenario shows guidance instead of simulation controls.
+  await page.locator('.lab-scenarios button').filter({ hasText: 'Broken reference' }).click();
+  await page.waitForFunction(() => document.querySelector('#lab-model')?.value.includes('Requesterr'));
+  await page.locator('.lab-run-button').click();
+  await page.locator('.lab-findings').waitFor();
+  await page.locator('.lab-findings button').first().click();
+  assert.equal(await textarea.evaluate((element) => element === document.activeElement), true);
+  assert.ok((await textarea.evaluate((element) => element.value.slice(element.selectionStart, element.selectionEnd))).includes('Reference@Requesterr'));
+  await tabs.filter({ hasText: 'Simulate' }).click();
+  await page.locator('.lab-tab-panel').filter({ hasText: 'Resolve the diagnostics to generate the simulation.' }).waitFor();
+
+  // Missing guards preset: counterexample + simulated invariant violation.
+  await page.locator('.lab-scenarios button').filter({ hasText: 'Missing guards' }).click();
+  await page.locator('.lab-run-button').click();
+  await page.locator('.lab-verdict').filter({ hasText: 'Invariant violated' }).waitFor();
+  assert.equal(await tabs.filter({ hasText: 'Verification' }).getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator('.lab-witness').isVisible(), true);
+  await tabs.filter({ hasText: 'Simulate' }).click();
+  await page.locator('.lab-input-row input').fill('-1');
+  await page.locator('.lab-transition').filter({ hasText: 'start' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.lab-timeline-step').length > 1);
+  assert.ok((await page.locator('.lab-sim-status').textContent()).includes('Invariant violated'));
+
+  // Try in lab handoff.
+  await page.goto(`${origin}/guides/model/`);
+  const labBlock = page.locator('.code-block').filter({ has: page.locator('.try-lab-link') }).nth(1);
+  const snippet = await labBlock.locator('pre code').textContent();
+  await labBlock.locator('.try-lab-link').click();
+  await page.waitForURL((url) => url.pathname === '/model-lab/');
+  await page.locator('#model-lab-island[data-hydrated="true"]').waitFor();
+  assert.equal(await page.locator('#lab-model').inputValue(), snippet);
+  assert.equal(await page.locator('.lab-scenarios .lab-custom-scenario').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('modelhike:lab-source')), null);
+
+  // Try in lab from the home hero example.
+  await page.goto(`${origin}/`);
+  assert.equal(await page.locator('.pipeline .pipeline-stage').count(), 4);
+  assert.equal(await page.locator('.card-grid-bento .task-card').count(), 3);
+  assert.equal(await page.locator('.learning-path li').count(), 3);
+  const heroBlock = page.locator('.hero-example .code-block').filter({ has: page.locator('.try-lab-link') });
+  const heroSnippet = await heroBlock.locator('pre code').textContent();
+  await heroBlock.locator('.try-lab-link').click();
+  await page.waitForURL((url) => url.pathname === '/model-lab/');
+  await page.locator('#model-lab-island[data-hydrated="true"]').waitFor();
+  assert.equal(await page.locator('#lab-model').inputValue(), heroSnippet);
+
+  // Blueprint tabs.
+  await page.goto(`${origin}/blueprints/`);
+  const blueprintTabs = page.locator('[data-tabs] [role="tab"]');
+  assert.equal(await blueprintTabs.count(), 3);
+  await blueprintTabs.first().focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await blueprintTabs.nth(1).getAttribute('aria-selected'), 'true');
+  await page.keyboard.press('End');
+  assert.equal(await blueprintTabs.nth(2).getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator('[data-tabs] [role="tabpanel"]').nth(2).isVisible(), true);
+
+  // Mobile layout: TOC + no horizontal overflow.
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const mobilePage = await mobile.newPage();
+  let expectNotFound = false;
+  mobilePage.on('console', (message) => {
+    if (message.type() === 'error' && !(expectNotFound && message.text().includes('status of 404'))) {
+      errors.push(`mobile console: ${message.text()}`);
+    }
+  });
+  mobilePage.on('pageerror', (error) => errors.push(`mobile pageerror: ${error.message}`));
+  await mobilePage.goto(`${origin}/guides/model/`);
+  assert.equal(await mobilePage.locator('.mobile-contents').isVisible(), true);
+  assert.equal(await mobilePage.locator('.mobile-doc-actions [data-copy-page]').isVisible(), true);
+  assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'guide should not overflow horizontally');
+  await mobilePage.goto(`${origin}/`);
+  assert.equal(await mobilePage.locator('.pipeline').isVisible(), true);
+  assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'home should not overflow horizontally');
+  await mobilePage.goto(`${origin}/model-lab/`);
+  await mobilePage.locator('#model-lab-island[data-hydrated="true"]').waitFor();
+  assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'lab should not overflow horizontally');
+  const boxes = await mobilePage.evaluate(() => {
+    const textareaBox = document.querySelector('#lab-model').getBoundingClientRect();
+    const highlightBox = document.querySelector('.lab-highlight').getBoundingClientRect();
+    return { dx: Math.abs(textareaBox.left - highlightBox.left), dw: Math.abs(textareaBox.width - highlightBox.width) };
+  });
+  assert.ok(boxes.dx < 1 && boxes.dw < 1, 'editor overlay should align on mobile');
+  expectNotFound = true;
+  await mobilePage.goto(`${origin}/does-not-exist/`);
+  assert.equal(await mobilePage.locator('.not-found h1').textContent(), 'Page not found');
+  assert.equal(await mobilePage.locator('.mobile-navigation').isVisible(), true);
+  assert.equal(await mobilePage.locator('.masthead-nav').isVisible(), false);
+  await mobile.close();
+
+  assert.deepEqual(errors, [], `browser errors: ${errors.join('\n')}`);
+  console.log(`Verified docs UI (${browserName}): static-first output, lazy search, tabs, lab editor/evidence/simulation, Try-in-lab, and mobile layout.`);
+} finally {
+  await browser.close();
+  server.kill();
+}

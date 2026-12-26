@@ -12,17 +12,17 @@ const scope = { postMessage: (reply) => deliver(reply) };
 initWorker(scope, Promise.resolve(readLabWasm()));
 
 let requestId = 0;
-function send(method, modelBytes, optionsText) {
+function send(method, modelBytes, optionsText, extra = {}) {
   return new Promise((resolve) => {
     deliver = resolve;
-    scope.onmessage({ data: { method, requestId: ++requestId, protocolVersion: PROTOCOL_VERSION, modelBytes, optionsText } });
+    scope.onmessage({ data: { method, requestId: ++requestId, protocolVersion: PROTOCOL_VERSION, modelBytes, optionsText, ...extra } });
   });
 }
 
 assert.equal((await send('init')).status, 'ok');
 
-async function run(method, modelBytes, optionsText) {
-  const response = await send(method, modelBytes, optionsText);
+async function run(method, modelBytes, optionsText, extra) {
+  const response = await send(method, modelBytes, optionsText, extra);
   assert.equal(response.status, 'ok', response.error);
   return response.result;
 }
@@ -42,4 +42,39 @@ assert.ok(invalid.diagnostics.some(({ code, line }) => code === 'W301' && line =
 const bounded = await run('verify', source, 'max_states=2\nmax_depth=12');
 assert.equal(bounded.verdict, 'bounded');
 
-console.log('Verified the embedded ModelHike worker and WASM for the lab’s baseline, counterexample, bad reference, and bounded cutoff.');
+const explain = await run('explain', source);
+assert.equal(explain.method, 'explain');
+assert.ok(explain.markdown.length > 0);
+assert.ok(explain.traceabilityBytes > 0);
+
+const preview = await run('preview', source);
+assert.equal(preview.method, 'preview');
+assert.equal(preview.language, 'javascript');
+assert.equal(preview.emitted, true);
+assert.ok(preview.harness.length > 0);
+
+const initial = await run('step', source, null, { eventsText: '' });
+assert.equal(initial.method, 'step');
+assert.equal(initial.initialState.lifecycles['Ticket Lifecycle'], 'OPEN');
+assert.ok(initial.availableTransitions.some(({ trigger }) => trigger === 'start'));
+assert.ok(initial.numericInputs.includes('urgency'));
+
+const started = await run('step', source, null, { eventsText: 'start|agent|urgency=1' });
+assert.equal(started.trace[0].outcome, 'accepted');
+assert.equal(started.finalState.lifecycles['Ticket Lifecycle'], 'IN_PROGRESS');
+
+const resolved = await run('step', source, null, { eventsText: 'start|agent|urgency=1\nresolve|agent|urgency=1' });
+assert.equal(resolved.trace.length, 2);
+assert.equal(resolved.finalState.lifecycles['Ticket Lifecycle'], 'RESOLVED');
+
+const wrongState = await run('step', source, null, { eventsText: 'resolve|agent|urgency=1' });
+assert.equal(wrongState.trace[0].outcome, 'rejected');
+assert.ok(wrongState.trace[0].code.length > 0);
+assert.ok(wrongState.trace[0].reason.length > 0);
+
+const guardFailed = await run('step', source, null, { eventsText: 'start|agent|urgency=-1' });
+assert.equal(guardFailed.trace[0].outcome, 'rejected');
+assert.ok(guardFailed.trace[0].code.length > 0);
+assert.ok(guardFailed.trace[0].reason.length > 0);
+
+console.log('Verified the embedded ModelHike worker and WASM for the lab’s verification, specification, harness, simulation, and diagnostic paths.');

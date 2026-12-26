@@ -15,13 +15,23 @@ Open [localhost:3000](http://localhost:3000). From `docs/`, run `bun run build` 
 
 Write cross-package guides in `content/` and register their routes in `lib/pages.mjs`. Package reference routes in that manifest render the canonical Markdown files directly from `src/`. Update those files in their owning package and update the submodule revision when the changes are published.
 
-Pages support syntax-highlighted fenced code, tables, heading anchors, and the `callout` and `step` Markdoc tags. Fenced code is highlighted by `lib/highlight.mjs` with the ModelHike palette for `modelhike`, `blood`, `sh`, `powershell`, `ts`, `json`, `teso`, and `ss`. Give each page a clear outcome, put prerequisites before the first command, and show the expected result after commands a reader should verify.
+Pages support syntax-highlighted fenced code, tables, heading anchors, tabs (`{% tabs %}` / `{% tab title="..." %}`), and the `callout` and `step` Markdoc tags. Fenced code is highlighted by `lib/highlight.mjs` with the ModelHike palette for `modelhike`, `blood`, `sh`, `powershell`, `ts`, `json`, `graphql`, `teso`, and `ss`. Give each page a clear outcome, put prerequisites before the first command, and show the expected result after commands a reader should verify.
 
-Run `bun --cwd docs run check` to validate the Markdoc schema, internal routes, and heading links without building the site.
+Run `bun --cwd docs run check` to validate the Markdoc schema, internal routes, heading links, and syntax-highlighting round trips without building the site.
+
+## Static-first rendering
+
+Static pages are rendered on the server with `NoHydration` and no page-wide hydration JSON. Only interactive islands hydrate on the client: Search loads lazily on first interaction, and the model lab hydrates only on `/model-lab/`. Tabs, code copy buttons, copy-page actions, and TOC scrollspy are enhanced by `app/enhance.js` without a framework runtime.
 
 ## AI-readable output
 
-The export includes `/llms.txt`, static HTML, and a plain Markdown version of every page at its `index.md` URL. Each page links to its Markdown version. AI tools can fetch the published files directly.
+The export includes `/llms.txt`, `/llms-full.txt`, static HTML, and a plain Markdown version of every page at its `index.md` URL. Each page links to its Markdown version. AI tools can fetch the published files directly.
+
+## Metadata and static export
+
+`bun run build` writes `sitemap.xml`, `robots.txt`, per-page canonical/Open Graph/Twitter metadata, JSON-LD, and a helpful 404 page. The site origin defaults to `https://docs.modelhike.com`; set `DOCS_ORIGIN` to override it for another deployment.
+
+Fonts are self-hosted from `public/brand/`: Inter and Geist Mono latin variable WOFF2 files (OFL notices included) plus Wremena bold. Keep the font files and licenses in sync if the brand fonts change.
 
 ## Verify the HelpDesk examples
 
@@ -31,8 +41,10 @@ Run `bun --cwd docs run smoke -- --build-apps` to install dependencies and build
 
 Run `bun --cwd docs run smoke:model` to validate the HelpDesk tutorial directly from its code blocks and compare the published TypeScript examples with generated files. The check also exercises the illustrated REST operations, reference diagnostic, and workflow model edits.
 
-The model lab serves the canonical playground worker and WASM binary from the package submodules at build time. The static export serves both files from `lab-assets/`. The browser runs model checks locally in the worker. Run `bun --cwd docs run smoke:lab` to verify its four evidence paths against the embedded engine.
+The model lab serves the canonical playground worker and WASM binary from the package submodules at build time. The static export serves both files from `lab-assets/`. The browser runs model checks locally in the worker and supports verification, simulation, the business specification, and the conformance harness. Run `bun --cwd docs run smoke:lab` to verify the worker’s verification, specification, harness, simulation, and diagnostic paths against the embedded engine.
+
+Run `bun --cwd docs run smoke:ui` after a build to run the headless Playwright UI smoke. Install Chromium once with `bunx playwright install chromium`. The smoke covers static-first output, lazy search, blueprint tabs, the lab editor/evidence/simulation flow, `Try in lab`, and mobile layout.
 
 ## Visual theme
 
-The palette and logo come from [modelhike.com](https://modelhike.com/). The docs serve those brand assets locally. The display font is [Wremena by The Temporary State](https://www.1001fonts.com/wremena-font.html), with Inter for interface text and Geist Mono for code.
+The palette and logo come from [modelhike.com](https://modelhike.com/). The docs serve those brand assets locally. The display font is [Wremena by The Temporary State](https://www.1001fonts.com/wremena-font.html), with Inter for interface text and Geist Mono for code. Inter and Geist Mono are licensed under the SIL Open Font License; their notices are in `public/brand/OFL-Inter.txt` and `public/brand/OFL-GeistMono.txt`.
