@@ -161,6 +161,19 @@ export function Document({ page, headings, tree, source, markdown, islands = { s
   const group = groups.find(({ pages }) => pages.some(({ href }) => href === page.href
     || (href === '/reference/dsl/' && page.href.startsWith(href))));
   const isSpecification = page.href !== '/reference/dsl/' && page.href.startsWith('/reference/dsl/');
+  const isLab = page.href === '/model-lab/';
+
+  if (isLab) {
+    return (
+      <>
+        <a class="skip-link" href="#main">Skip to content</a>
+        <Masthead page={page} group={group} islands={islands} />
+        <main id="main" class="lab-page" tabIndex={-1}>
+          <MarkdocContent tree={tree} islands={islands} />
+        </main>
+      </>
+    );
+  }
 
   return (
     <>
@@ -173,7 +186,6 @@ export function Document({ page, headings, tree, source, markdown, islands = { s
             <summary>Browse documentation</summary>
             <Navigation page={page} activeGroup={group} />
           </details>
-          <a class="mobile-lab-link" href="/model-lab/" aria-current={page.href === '/model-lab/' ? 'page' : undefined}>Try the model lab</a>
         </div>
         <main id="main" class={isHome ? 'home-content' : 'doc-content'} tabIndex={-1}>
           {!isHome && (
@@ -210,7 +222,6 @@ export function NotFound({ islands = { searchHtml: '' } }) {
             <summary>Browse documentation</summary>
             <Navigation page={page} />
           </details>
-          <a class="mobile-lab-link" href="/model-lab/">Try the model lab</a>
         </div>
         <main id="main" class="not-found" tabIndex={-1}>
           <p class="breadcrumb"><a href="/">Docs</a><span aria-hidden="true">/</span><span aria-current="page">Page not found</span></p>

@@ -51,6 +51,9 @@ try {
   assert.equal(await page.locator('#docs-page').count(), 0, 'static pages must not embed docs-page JSON');
   assert.ok(await page.locator('.code-block code span').count() > 0, 'code blocks should be highlighted');
   assert.equal(await page.locator('.search-island, #search-island').count(), 1);
+  assert.equal(await page.locator('.desktop-nav a[href="/model-lab/"]').count(), 0, 'Model Lab should not be duplicated in the sidebar');
+  assert.equal(await page.locator('.mobile-navigation a[href="/model-lab/"]').count(), 0, 'Model Lab should not be duplicated in mobile navigation');
+  assert.equal(await page.locator('.masthead-nav a[href="/model-lab/"]').count(), 1, 'Model Lab remains available from the masthead');
 
   // Page actions and copy feedback.
   if (supportsClipboard) {
@@ -132,11 +135,17 @@ try {
   await page.locator('.lab-scenarios button').filter({ hasText: 'HelpDesk' }).click();
   assert.equal(await textarea.inputValue(), initialSource);
 
+  assert.equal((await page.locator('.lab-run-button').textContent()).trim(), 'Run');
+  assert.ok((await page.locator('.lab-pane-artifacts').textContent()).includes('Run the model to generate files and enable the API and UI runners.'));
+  assert.ok((await page.locator('.lab-pane-analysis').textContent()).includes('Run the model to see diagnostics'));
   await page.locator('.lab-run-button').click();
   await page.locator('.lab-verdict').filter({ hasText: 'Verified within bounds' }).waitFor();
   assert.equal(await page.locator('.lab-metrics dd').count(), 4);
-  assert.equal(await page.locator('.lab-help-link').getAttribute('href'), '/model-lab/#how-to-read-the-result');
-  assert.ok((await page.locator('.lab-tab-hint').textContent()).includes('Checks reachable states'));
+  assert.equal(await page.locator('.desktop-nav').count(), 0, 'model lab should not render the docs sidebar');
+  assert.equal(await page.locator('.breadcrumb-bar').count(), 0, 'model lab should not render breadcrumbs');
+  assert.equal(await page.locator('.doc-content h1').count(), 0, 'model lab should not render the docs title');
+  assert.equal(await page.locator('.lab-page #model-lab-island').count(), 1, 'model lab should render the lab in its own page layout');
+  assert.ok((await page.locator('.lab-pane-analysis .lab-tab-hint').textContent()).includes('Explore reachable states'));
   if (supportsClipboard) {
     await page.locator('.lab-panel-title .copy-button').nth(1).click();
     await page.waitForFunction(() => document.querySelectorAll('.lab-panel-title .copy-button')[1]?.textContent === 'Copied');
@@ -153,12 +162,32 @@ try {
   await page.locator('.lab-run-button').click();
   await page.locator('.lab-verdict').filter({ hasText: 'Verified within bounds' }).waitFor();
   const tabs = page.locator('.lab-tab-list [role="tab"]');
-  assert.deepEqual(await tabs.allTextContents(), ['Generated files', 'Verification', 'Simulate', 'Specification', 'API', 'UI']);
+  assert.deepEqual(await tabs.allTextContents(), ['Generated files', 'API', 'UI', 'Verification', 'Simulate', 'Specification']);
   await tabs.filter({ hasText: 'Verification' }).focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await tabs.filter({ hasText: 'Simulate' }).getAttribute('aria-selected'), 'true');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await tabs.filter({ hasText: 'Verification' }).getAttribute('aria-selected'), 'true');
+
+  // Three panes side by side, with drag and keyboard handles that resize the model pane.
+  const paneLefts = await page.evaluate(() => ['.lab-source', '.lab-pane-artifacts', '.lab-pane-analysis'].map((selector) => document.querySelector(selector).getBoundingClientRect().left));
+  assert.ok(paneLefts[0] < paneLefts[1] && paneLefts[1] < paneLefts[2], 'model, generated, and analysis panes should sit side by side');
+  const splitters = page.locator('.lab-splitter');
+  assert.equal(await splitters.count(), 2, 'two drag handles should separate the three panes');
+  const defaultShare = Number(await splitters.first().getAttribute('aria-valuenow'));
+  await splitters.first().focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  const widened = Number(await splitters.first().getAttribute('aria-valuenow'));
+  assert.ok(widened > defaultShare, 'keyboard resize should widen the model pane');
+  const handle = await splitters.first().boundingBox();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x - 120, handle.y + handle.height / 2, { steps: 6 });
+  await page.mouse.up();
+  assert.ok(Number(await splitters.first().getAttribute('aria-valuenow')) < widened, 'dragging the handle left should shrink the model pane');
+  await splitters.first().focus();
+  await page.keyboard.press('Home');
+  assert.equal(Number(await splitters.first().getAttribute('aria-valuenow')), defaultShare, 'Home should reset the pane sizes');
 
   // Specification + line link.
   await tabs.filter({ hasText: 'Specification' }).click();
@@ -174,22 +203,56 @@ try {
   await page.locator('.lab-bp-caps').waitFor();
   assert.ok((await page.locator('.lab-bp-caps').textContent()).includes('playground: none'));
   assert.equal(await page.locator('.lab-file-button').count(), 12);
-  assert.ok((await page.locator('.lab-tab-hint').textContent()).includes('official blueprints'));
+  assert.equal(await page.locator('.lab-pane-artifacts .lab-tab-hint').count(), 0, 'generated tabs should not spend space on redundant hints');
+  assert.ok(await page.locator('.lab-artifacts-header .lab-blueprint-select').isVisible(), 'blueprint selector should be in the center-pane header');
+  assert.ok(
+    await page.locator('.lab-artifact-summary').evaluate((summary) => summary.compareDocumentPosition(document.querySelector('.lab-pane-artifacts .lab-tab-list')) & Node.DOCUMENT_POSITION_FOLLOWING),
+    'blueprint capability details should appear above the center-pane tabs',
+  );
+  assert.equal(await page.locator('.lab-blueprint-assignments').count(), 0, 'the header selector makes the model-to-blueprint assignment tag redundant');
+  assert.ok(await page.locator('.lab-file-tree').isVisible(), 'generated files should retain the file tree');
+  assert.ok(await page.locator('.lab-file-viewer').isVisible(), 'generated files should retain the selected-file viewer');
   await page.locator('.lab-file-button').filter({ hasText: 'Ticket.ts' }).click();
   await page.locator('.lab-file-code').waitFor();
   assert.ok((await page.locator('.lab-file-code').textContent()).includes('export interface Ticket'));
+  assert.ok((await page.locator('.lab-file-viewer-title').textContent()).includes('Ticket.ts'));
   await page.locator('.lab-blueprint-select').selectOption('api-springboot-monorepo');
   await page.waitForFunction(() => [...document.querySelectorAll('.lab-file-button')].some((button) => button.title.endsWith('gradle-wrapper.jar')), null, { timeout: 60000 });
   await page.locator('.lab-file-button').filter({ hasText: 'gradle-wrapper.jar' }).click();
   await page.locator('.lab-file-binary').waitFor();
   assert.ok((await page.locator('.lab-file-binary').textContent()).includes('60756'));
 
-  // API runner: native worker execution of the generated playground-mock-backend-js app.
+  // API runner: browse model APIs emitted by the generated blueprint and call editable defaults.
   await tabs.filter({ hasText: 'API' }).click();
-  await page.locator('.lab-api').waitFor();
+  await page.locator('.lab-api-workbench').waitFor();
+  assert.equal(await page.locator('.lab-api-item[data-api-id^="runtime:"]').count(), 0, 'API list must come from generated model metadata');
+  await page.locator('.lab-api-item[data-api-name="addTicket"]').waitFor({ timeout: 60000 });
+  await page.locator('.lab-api-item[data-api-name="addTicket"]').click();
+  assert.equal(await page.locator('.lab-api-request select').inputValue(), 'POST');
+  assert.equal(await page.locator('.lab-api-path input').inputValue(), '/api/v1/ticket');
+  const defaultBody = JSON.parse(await page.locator('.lab-api-body textarea').inputValue());
+  assert.ok(defaultBody.id && defaultBody.title && defaultBody.requester, 'create API should load generated defaults');
+  defaultBody.id = 'api-t1';
+  defaultBody.title = 'API smoke ticket';
+  defaultBody.requester = { ref: 'u-api', display: 'API Smoke' };
+  defaultBody.urgency = 2;
+  await page.locator('.lab-api-body textarea').fill(JSON.stringify(defaultBody, null, 2));
   await page.locator('.lab-api-send').click();
-  await page.waitForFunction(() => document.querySelector('.lab-api-result .lab-chip')?.textContent.includes('HTTP 200'), null, { timeout: 60000 });
-  assert.ok((await page.locator('.lab-api-result .lab-code').textContent()).includes('"lifecycles"'));
+  await page.locator('.lab-api-result').filter({ hasText: 'API smoke ticket' }).waitFor({ timeout: 60000 });
+  await page.locator('.lab-api-item[data-api-name="listTickets"]').click();
+  assert.equal(await page.locator('.lab-api-request select').inputValue(), 'GET');
+  await page.locator('.lab-api-path input').fill('/api/v1/state');
+  await page.locator('.lab-api-send').click();
+  await page.waitForFunction(() => document.querySelector('.lab-api-result .lab-code')?.textContent.includes('"lifecycles"'), null, { timeout: 60000 });
+  assert.equal(await page.locator('.lab-api-tree-footer .lab-api-reset').count(), 1);
+  assert.equal(await page.locator('.lab-api-inspector .lab-api-reset').count(), 0);
+  await page.locator('.lab-api-item[data-api-name="addTicket"]').click();
+  await page.locator('.lab-api-tree-footer .lab-api-reset').click();
+  await page.waitForFunction(() => {
+    const response = document.querySelector('.lab-api-result .lab-code')?.textContent || '';
+    const status = document.querySelector('.lab-api-result .lab-chip')?.textContent || '';
+    return status.includes('HTTP 200') && response.includes('"lifecycles"') && !response.includes('API smoke ticket');
+  }, null, { timeout: 60000 });
 
   // UI runner: generated playground-mock-ui-js in a sandboxed iframe bridged to the worker API.
   await tabs.filter({ hasText: 'UI' }).click();
@@ -207,8 +270,7 @@ try {
   await frame.locator('form[data-form="entity"] button[type="submit"]').click();
   await frame.locator('.ui-table').filter({ hasText: 'UI smoke ticket' }).waitFor({ timeout: 60000 });
   await frame.locator('[data-nav-kind="flows"]').click();
-  await frame.locator('.ui-flow').waitFor({ timeout: 60000 });
-  assert.ok((await frame.locator('.ui-flow').first().textContent()).includes('Ticket Lifecycle'));
+  await frame.locator('.ui-flow').filter({ hasText: 'Ticket Lifecycle' }).waitFor({ timeout: 60000 });
   await frame.locator('#ui-role').fill('agent');
   await frame.locator('textarea[id^="flow-inputs-"]').first().fill('{"urgency":1}');
   await frame.locator('[data-action="run-transition"]').first().click();
@@ -217,7 +279,7 @@ try {
   // Simulate flow.
   await tabs.filter({ hasText: 'Simulate' }).click();
   await page.locator('.lab-sim-hero').waitFor();
-  assert.ok((await page.locator('.lab-tab-hint').textContent()).includes('Walk one event trace'));
+  assert.ok((await page.locator('.lab-pane-analysis .lab-tab-hint').textContent()).includes('Walk one event trace'));
   assert.ok((await page.locator('.lab-sim-hero').textContent()).includes('Ticket Lifecycle:OPEN'));
   await page.locator('.lab-chip-button').filter({ hasText: /^-1$/ }).first().click();
   await page.locator('.lab-transition').filter({ hasText: 'start' }).click();
@@ -246,18 +308,20 @@ try {
 
   // Stale state disables simulation controls.
   await textarea.fill(`${initialSource}\n// changed`);
-  await page.locator('.lab-tab-panel').filter({ hasText: 'Run checks again to simulate this model.' }).waitFor();
+  await page.locator('.lab-tab-panel').filter({ hasText: 'Run the model again to simulate it.' }).waitFor();
 
   // Diagnostics scenario shows guidance instead of simulation controls.
   await page.locator('.lab-scenarios button').filter({ hasText: 'Broken reference' }).click();
   await page.waitForFunction(() => document.querySelector('#lab-model')?.value.includes('Requesterr'));
   await page.locator('.lab-run-button').click();
   await page.locator('.lab-findings').waitFor();
+  await page.locator('.lab-generation-state').filter({ hasText: 'Resolve model diagnostics' }).waitFor();
+  assert.equal(await page.locator('.lab-pane-artifacts .lab-tab-list').count(), 0, 'invalid models should not expose generated/API/UI tabs');
+  assert.equal(await page.locator('.lab-pane-analysis .lab-tab-list').count(), 0, 'invalid models should show diagnostics instead of empty analysis tabs');
+  assert.ok((await page.locator('.lab-pane-analysis').textContent()).includes('Resolve the model diagnostics to see verification'));
   await page.locator('.lab-findings button').first().click();
   assert.equal(await textarea.evaluate((element) => element === document.activeElement), true);
   assert.ok((await textarea.evaluate((element) => element.value.slice(element.selectionStart, element.selectionEnd))).includes('Reference@Requesterr'));
-  await tabs.filter({ hasText: 'Simulate' }).click();
-  await page.locator('.lab-tab-panel').filter({ hasText: 'Resolve the diagnostics to generate the simulation.' }).waitFor();
 
   // Missing guards preset: counterexample + simulated invariant violation.
   await page.locator('.lab-scenarios button').filter({ hasText: 'Missing guards' }).click();

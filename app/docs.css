@@ -271,6 +271,9 @@ button { cursor: pointer; }
 .toc a:hover { color: var(--ink-soft); text-decoration: underline; }
 .toc .toc-nested { padding-left: 12px; }
 .doc-content, .home-content { min-width: 0; padding: 36px 0 28px; }
+.lab-page { min-width: 0; padding: 16px clamp(12px, 2vw, 24px) 28px; }
+.lab-page .model-lab { margin: 0; }
+.lab-page .lab-source textarea { height: clamp(220px, 36vh, 420px); min-height: 0; }
 .breadcrumb-bar {
   display: flex;
   flex-wrap: wrap;
@@ -975,8 +978,6 @@ article th { background: var(--warm-surface); color: var(--ink); }
   .mobile-nav { flex: 1; min-width: 0; }
   .mobile-nav summary { cursor: pointer; padding: 10px 0; font-size: 13px; font-weight: 650; color: var(--ink-soft); }
   .mobile-nav nav { max-height: 54dvh; overflow: auto; padding: 8px 0 14px; }
-  .mobile-lab-link { padding: 10px 0; font-size: 13px; font-weight: 650; color: var(--ink-soft); }
-  .mobile-nav[open] + .mobile-lab-link { display: none; }
   .home-content, .doc-content { padding-top: 21px; }
   .card-grid, .card-grid.card-grid-bento, .card-grid.card-grid-resources { grid-template-columns: 1fr; }
   .card-grid-bento > .task-card-wide { grid-column: auto; }
