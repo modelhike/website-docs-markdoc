@@ -1,14 +1,24 @@
 # Try the model lab
 
-Edit the HelpDesk model and run ModelHike in your browser. Compare the working model with a broken reference and a missing guard. Every result comes from the same WebAssembly engine used by the [local playground](/playground/).
+Edit HelpDesk or a snippet loaded from the docs and run ModelHike in your browser. Every result comes from the same WebAssembly engine used by the [local playground](/playground/).
 
 {% model-lab /%}
 
 ## How to read the result
 
+Use the example buttons above the editor to switch models:
+
 - **HelpDesk** explores the ticket lifecycle with both urgency guards.
 - **Missing guards** keeps the urgency invariant and removes the guards. Look for the shortest action that violates it.
 - **Broken reference** changes the target name to `Requesterr`. Select **Go to line 18** in the diagnostic to jump to the field.
+- **Custom** appears when you edit the source or load a snippet with **Try in lab**.
+
+Each evidence tab answers a different question:
+
+- **Verification** explores reachable states and invariants within the selected bounds, and reports counterexamples or a bounded cutoff.
+- **Simulate** walks one event trace: choose inputs and available actions, inspect each transition outcome, and use Undo, Reset, or Rewind. Simulation is a single trace; verification explores the bounded space.
+- **Specification** renders the generated business specification with links back to source lines.
+- **Harness** shows the generated JavaScript conformance harness; copy or download it for local runs.
 
 The exploration is bounded. Use **Model coverage** to see how the engine treated each construct and **Copy JSON** to share the exact report. A model check covers the model under the selected bounds. The [complete HelpDesk example](/guides/helpdesk-example/) shows how to run the generated REST service and test it with MongoDB.
 
