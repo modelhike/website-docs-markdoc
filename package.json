@@ -15,7 +15,8 @@
     "smoke": "bun scripts/smoke-examples.mjs",
     "smoke:model": "bun scripts/smoke-model-guide.mjs",
     "smoke:lab": "bun scripts/smoke-model-lab.mjs",
-    "smoke:ui": "bun scripts/smoke-ui.mjs"
+    "smoke:ui": "bun scripts/smoke-ui.mjs",
+    "smoke:playground": "bun scripts/smoke-playground-ui.mjs"
   },
   "dependencies": {
     "@markdoc/markdoc": "^0.5.4",

@@ -15,10 +15,10 @@ Use the example buttons above the editor to switch models:
 
 Each evidence tab answers a different question:
 
+- **Generated files** shows the files produced by the official blueprints. Select a blueprint or use the model’s `#blueprint(...)` tag, then click a file to fetch and view its content.
 - **Verification** explores reachable states and invariants within the selected bounds, and reports counterexamples or a bounded cutoff.
 - **Simulate** walks one event trace: choose inputs and available actions, inspect each transition outcome, and use Undo, Reset, or Rewind. Simulation is a single trace; verification explores the bounded space.
 - **Specification** renders the generated business specification with links back to source lines.
-- **Harness** shows the generated JavaScript conformance harness; copy or download it for local runs.
 
 The exploration is bounded. Use **Model coverage** to see how the engine treated each construct and **Copy JSON** to share the exact report. A model check covers the model under the selected bounds. The [complete HelpDesk example](/guides/helpdesk-example/) shows how to run the generated REST service and test it with MongoDB.
 

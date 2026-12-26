@@ -41,9 +41,11 @@ Run `bun --cwd docs run smoke -- --build-apps` to install dependencies and build
 
 Run `bun --cwd docs run smoke:model` to validate the HelpDesk tutorial directly from its code blocks and compare the published TypeScript examples with generated files. The check also exercises the illustrated REST operations, reference diagnostic, and workflow model edits.
 
-The model lab serves the canonical playground worker and WASM binary from the package submodules at build time. The static export serves both files from `lab-assets/`. The browser runs model checks locally in the worker and supports verification, simulation, the business specification, and the conformance harness. Run `bun --cwd docs run smoke:lab` to verify the worker’s verification, specification, harness, simulation, and diagnostic paths against the embedded engine.
+The model lab serves the canonical playground worker from `modelhike-blueprints/src/wasm/web` and the embedded WASM binary from the package submodules at build time. The static export serves both files from `lab-assets/`. The browser runs model checks locally in the worker and supports verification, simulation, the business specification, and blueprint file preview. Run `bun --cwd docs run smoke:lab` to verify the worker’s verification, specification, simulation, blueprint, and diagnostic paths against the embedded engine.
 
-Run `bun --cwd docs run smoke:ui` after a build to run the headless Playwright UI smoke. Install Chromium once with `bunx playwright install chromium`. The smoke covers static-first output, lazy search, blueprint tabs, the lab editor/evidence/simulation flow, `Try in lab`, and mobile layout.
+Run `bun --cwd docs run smoke:ui` after a build to run the headless Playwright UI smoke. Install Chromium once with `bunx playwright install chromium`. The smoke covers static-first output, lazy search, blueprint tabs, the lab editor/evidence/simulation/blueprint flow, `Try in lab`, and mobile layout.
+
+Run `bun --cwd docs run smoke:playground` after building the CLI to exercise the standalone playground’s generated-files tree, lazy file fetch, blueprint override, and binary metadata.
 
 ## Visual theme
 

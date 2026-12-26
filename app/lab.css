@@ -276,9 +276,31 @@
 .lab-spec-note { margin: 8px 0 12px; padding: 9px 11px; border-left: 3px solid var(--ink-soft); background: var(--warm-surface); color: var(--muted); }
 .lab-line-link { padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 
-.lab-harness-actions { display: flex; gap: 8px; margin-bottom: 8px; }
 .lab-code { max-height: 420px; margin: 0; padding: 12px; overflow: auto; border-radius: 8px; background: var(--terminal); color: var(--terminal-text); font: 400 12px/1.6 var(--mono-font); }
 .lab-code code { font: inherit; white-space: pre; }
+
+.lab-blueprints { display: grid; gap: 10px; }
+.lab-blueprint-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 8px 12px; }
+.lab-blueprint-toolbar label { display: grid; gap: 4px; color: var(--muted); font-size: 11.5px; }
+.lab-blueprint-select { min-height: 32px; padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--ink); font: 500 12px var(--mono-font); }
+.lab-blueprint-assignments { margin: 0; }
+.lab-blueprint-diagnostics { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.lab-blueprint-diagnostics li { display: grid; gap: 3px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--warm-surface); font-size: 12.5px; }
+.lab-blueprint-diagnostics li strong { font-size: 12px; }
+.lab-blueprint-grid { display: grid; grid-template-columns: minmax(170px, 230px) minmax(0, 1fr); gap: 10px; align-items: start; }
+.lab-file-tree { display: flex; flex-direction: column; gap: 1px; max-height: 420px; overflow: auto; padding: 5px 0; border: 1px solid var(--line); border-radius: 7px; background: var(--warm-surface); }
+.lab-file-dir, .lab-file-button { border: 0; background: transparent; color: var(--ink-soft); text-align: left; cursor: pointer; font: 12px/24px var(--mono-font); padding-right: 7px; white-space: nowrap; }
+.lab-file-dir { color: var(--muted); }
+.lab-file-dir:hover, .lab-file-button:hover:not(:disabled) { background: var(--paper); color: var(--ink); }
+.lab-file-button:disabled { opacity: .55; cursor: default; }
+.lab-file-active { background: var(--accent-surface); color: var(--ink); }
+.lab-file-viewer { min-width: 0; display: grid; gap: 8px; }
+.lab-file-code { max-height: 420px; }
+.lab-file-binary { padding: 26px 12px; border: 1px dashed var(--line-strong); border-radius: 7px; background: var(--warm-surface); color: var(--muted); text-align: center; font-size: 13px; }
+@media (max-width: 800px) {
+  .lab-blueprint-grid { grid-template-columns: minmax(0, 1fr); }
+  .lab-file-tree { max-height: 240px; }
+}
 
 .lab-sim { display: grid; gap: 12px; }
 .lab-sim-hero { padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--warm-surface); }

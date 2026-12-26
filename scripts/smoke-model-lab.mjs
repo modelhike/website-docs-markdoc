@@ -15,7 +15,7 @@ let requestId = 0;
 function send(method, modelBytes, optionsText, extra = {}) {
   return new Promise((resolve) => {
     deliver = resolve;
-    scope.onmessage({ data: { method, requestId: ++requestId, protocolVersion: PROTOCOL_VERSION, modelBytes, optionsText, ...extra } });
+    scope.onmessage({ data: { method, requestId: ++requestId, protocolVersion: PROTOCOL_VERSION, modelBytes, optionsText, budgetMs: 9000, ...extra } });
   });
 }
 
@@ -47,12 +47,6 @@ assert.equal(explain.method, 'explain');
 assert.ok(explain.markdown.length > 0);
 assert.ok(explain.traceabilityBytes > 0);
 
-const preview = await run('preview', source);
-assert.equal(preview.method, 'preview');
-assert.equal(preview.language, 'javascript');
-assert.equal(preview.emitted, true);
-assert.ok(preview.harness.length > 0);
-
 const initial = await run('step', source, null, { eventsText: '' });
 assert.equal(initial.method, 'step');
 assert.equal(initial.initialState.lifecycles['Ticket Lifecycle'], 'OPEN');
@@ -77,4 +71,29 @@ assert.equal(guardFailed.trace[0].outcome, 'rejected');
 assert.ok(guardFailed.trace[0].code.length > 0);
 assert.ok(guardFailed.trace[0].reason.length > 0);
 
-console.log('Verified the embedded ModelHike worker and WASM for the lab’s verification, specification, harness, simulation, and diagnostic paths.');
+const metadata = await run('blueprint', source);
+assert.equal(metadata.method, 'blueprint');
+assert.deepEqual(metadata.availableBlueprints, ['api-nestjs-monorepo', 'api-springboot-monorepo', 'web-react-app']);
+assert.equal(metadata.fileCount, 12);
+assert.ok(metadata.files.every((file) => !('content' in file)));
+assert.ok(metadata.files.some((file) => file.path === 'HelpDesk/src/types/Ticket.ts'));
+
+const ticket = await run('blueprint-file', source, 'file=HelpDesk/src/types/Ticket.ts');
+assert.equal(ticket.method, 'blueprint-file');
+assert.equal(ticket.encoding, 'utf8');
+assert.ok(ticket.content.includes("Partial<import('./Requester').Requester>"));
+
+const springMetadata = await run('blueprint', source, 'blueprint=api-springboot-monorepo\n');
+assert.equal(springMetadata.fileCount, 37);
+assert.ok(springMetadata.files.some((file) => file.path === 'HelpDesk/gradle/wrapper/gradle-wrapper.jar'));
+assert.ok(springMetadata.files.some((file) => file.path === 'HelpDesk/gradlew' && file.executable));
+
+const binary = await run('blueprint-file', source, 'blueprint=api-springboot-monorepo\nfile=HelpDesk/gradle/wrapper/gradle-wrapper.jar\n');
+assert.equal(binary.encoding, 'base64');
+assert.equal(binary.bytes, 60756);
+assert.equal(Buffer.from(binary.content, 'base64').length, binary.bytes);
+
+const missingFile = await run('blueprint-file', source, 'file=HelpDesk/nope.ts');
+assert.ok(missingFile.error.includes('file not found'));
+
+console.log('Verified the embedded ModelHike worker and WASM for the lab’s verification, specification, simulation, blueprint, and diagnostic paths.');
