@@ -153,7 +153,7 @@ try {
   await page.locator('.lab-run-button').click();
   await page.locator('.lab-verdict').filter({ hasText: 'Verified within bounds' }).waitFor();
   const tabs = page.locator('.lab-tab-list [role="tab"]');
-  assert.deepEqual(await tabs.allTextContents(), ['Generated files', 'Verification', 'Simulate', 'Specification']);
+  assert.deepEqual(await tabs.allTextContents(), ['Generated files', 'Verification', 'Simulate', 'Specification', 'API', 'UI']);
   await tabs.filter({ hasText: 'Verification' }).focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await tabs.filter({ hasText: 'Simulate' }).getAttribute('aria-selected'), 'true');
@@ -171,6 +171,8 @@ try {
   // Generated files + lazy file fetch.
   await tabs.filter({ hasText: 'Generated files' }).click();
   await page.locator('.lab-file-button').filter({ hasText: 'Ticket.ts' }).waitFor();
+  await page.locator('.lab-bp-caps').waitFor();
+  assert.ok((await page.locator('.lab-bp-caps').textContent()).includes('playground: none'));
   assert.equal(await page.locator('.lab-file-button').count(), 12);
   assert.ok((await page.locator('.lab-tab-hint').textContent()).includes('official blueprints'));
   await page.locator('.lab-file-button').filter({ hasText: 'Ticket.ts' }).click();
@@ -181,6 +183,36 @@ try {
   await page.locator('.lab-file-button').filter({ hasText: 'gradle-wrapper.jar' }).click();
   await page.locator('.lab-file-binary').waitFor();
   assert.ok((await page.locator('.lab-file-binary').textContent()).includes('60756'));
+
+  // API runner: native worker execution of the generated playground-mock-backend-js app.
+  await tabs.filter({ hasText: 'API' }).click();
+  await page.locator('.lab-api').waitFor();
+  await page.locator('.lab-api-send').click();
+  await page.waitForFunction(() => document.querySelector('.lab-api-result .lab-chip')?.textContent.includes('HTTP 200'), null, { timeout: 60000 });
+  assert.ok((await page.locator('.lab-api-result .lab-code').textContent()).includes('"lifecycles"'));
+
+  // UI runner: generated playground-mock-ui-js in a sandboxed iframe bridged to the worker API.
+  await tabs.filter({ hasText: 'UI' }).click();
+  await page.locator('.lab-ui-frame').waitFor({ timeout: 60000 });
+  const frame = page.frameLocator('.lab-ui-frame');
+  await frame.locator('.ui-sidebar').waitFor({ timeout: 60000 });
+  assert.ok((await frame.locator('.ui-sidebar').textContent()).includes('Ticket'));
+  await frame.locator('[data-nav-kind="data"][data-nav-name="Ticket"]').click();
+  await frame.locator('[data-action="new-record"]').click();
+  await frame.locator('form[data-form="entity"]').waitFor();
+  await frame.locator('[data-field="id"]').fill('ui-t1');
+  await frame.locator('[data-field="title"]').fill('UI smoke ticket');
+  await frame.locator('[data-field="requester"]').fill('{"ref":"u1","display":"Alice"}');
+  await frame.locator('[data-field="urgency"]').fill('2');
+  await frame.locator('form[data-form="entity"] button[type="submit"]').click();
+  await frame.locator('.ui-table').filter({ hasText: 'UI smoke ticket' }).waitFor({ timeout: 60000 });
+  await frame.locator('[data-nav-kind="flows"]').click();
+  await frame.locator('.ui-flow').waitFor({ timeout: 60000 });
+  assert.ok((await frame.locator('.ui-flow').first().textContent()).includes('Ticket Lifecycle'));
+  await frame.locator('#ui-role').fill('agent');
+  await frame.locator('textarea[id^="flow-inputs-"]').first().fill('{"urgency":1}');
+  await frame.locator('[data-action="run-transition"]').first().click();
+  await frame.locator('.ui-flow .ui-chip.ok').filter({ hasText: 'IN_PROGRESS' }).waitFor({ timeout: 60000 });
 
   // Simulate flow.
   await tabs.filter({ hasText: 'Simulate' }).click();
@@ -265,13 +297,13 @@ try {
   // Blueprint tabs.
   await page.goto(`${origin}/blueprints/`);
   const blueprintTabs = page.locator('[data-tabs] [role="tab"]');
-  assert.equal(await blueprintTabs.count(), 3);
+  assert.equal(await blueprintTabs.count(), 5);
   await blueprintTabs.first().focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await blueprintTabs.nth(1).getAttribute('aria-selected'), 'true');
   await page.keyboard.press('End');
-  assert.equal(await blueprintTabs.nth(2).getAttribute('aria-selected'), 'true');
-  assert.equal(await page.locator('[data-tabs] [role="tabpanel"]').nth(2).isVisible(), true);
+  assert.equal(await blueprintTabs.nth(4).getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator('[data-tabs] [role="tabpanel"]').nth(4).isVisible(), true);
 
   // Mobile layout: TOC + no horizontal overflow.
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });

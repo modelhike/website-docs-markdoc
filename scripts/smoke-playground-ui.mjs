@@ -41,6 +41,13 @@ try {
   await page.goto(`${origin}/`);
   await page.waitForFunction(() => document.getElementById('status')?.textContent.includes('Offline WASM'), null, { timeout: 30000 });
 
+  // API mode: native worker execution of the generated playground-mock-backend-js app.
+  await page.locator('[data-act="mode"][data-mode="api"]').click();
+  await page.locator('.apiform').waitFor();
+  await page.locator('[data-act="api-send"]').click();
+  await page.waitForFunction(() => document.querySelector('.api-result')?.textContent.includes('"lifecycles"'), null, { timeout: 60000 });
+  assert.ok((await page.locator('.api-result').textContent()).includes('"Ticket Lifecycle"'));
+
   await page.locator('[data-act="mode"][data-mode="spec"]').click();
   await page.locator('[data-act="spec-sub"][data-sub="blueprint"]').click();
   await page.locator('.bp-file').first().waitFor({ timeout: 30000 });
@@ -72,7 +79,7 @@ try {
   await page.locator('.bp-file[title="HelpDesk/gradle/wrapper/gradle-wrapper.jar"]').waitFor({ timeout: 60000 });
 
   assert.deepEqual(errors, []);
-  console.log('Verified the standalone WASM playground generated-files tree, lazy file fetches, blueprint override, and binary metadata.');
+  console.log('Verified the standalone WASM playground API mode, generated-files tree, lazy file fetches, blueprint override, and binary metadata.');
 } finally {
   await browser.close();
   server.kill('SIGTERM');
