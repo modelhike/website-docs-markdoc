@@ -8,6 +8,92 @@ A blueprint controls the files ModelHike generates from a container. The CLI shi
 | `api-nestjs-monorepo` | An API monorepo with CRUD operations | NestJS, TypeScript, MongoDB |
 | `api-springboot-monorepo` | A reactive API monorepo with GraphQL and custom operation stubs | Spring Boot, Java, GraphQL, Gradle |
 
+## Same model, three targets
+
+The HelpDesk `Ticket` entity produces different artifacts in each target while keeping the same source model:
+
+{% tabs %}
+{% tab title="React" %}
+```ts
+export interface Ticket {
+  id: string;
+  title: string;
+  requester: Partial<import('./Requester').Requester>;
+  urgency: number;
+}
+```
+{% /tab %}
+{% tab title="NestJS" %}
+```ts
+@Controller({
+    path: 'ticket',
+    version: '1'
+})
+export class TicketController {
+    constructor(
+    private commandBus: CommandBus,
+    private queryBus: QueryBus,
+    ) {}
+
+  @Post()
+  async createTicket(@Body() payload: Ticket, @Req() request: any): Promise<any> {
+      await TicketValidator.validateForCreate(payload);
+
+      const token = new UserSessionJwt(request.jwt);
+      const response: InternalResponse = await this.commandBus.execute(new CreateTicketCommand(payload, token));
+      return ExternalResponse.command(response);
+  }
+}
+```
+{% /tab %}
+{% tab title="Spring Boot" %}
+```graphql
+scalar DateTime
+
+type Mutation {
+  addTicket(input: TicketInput!): Ticket
+}
+
+type Query {
+  listTickets : [Ticket]
+  getTicketById(_id: ID!) : Ticket
+}
+
+type Requester {
+ id: ID!
+ email: String!
+ displayName: String
+}
+
+type Ticket {
+ id: ID!
+ title: String!
+ requester: Reference!
+ urgency: Int
+}
+
+input TicketInput {
+ id: ID!
+ title: String!
+ requester: ReferenceInput!
+ urgency: Int
+}
+
+type Reference {
+  ref: String
+  type: String
+  display: String
+}
+
+input ReferenceInput {
+  ref: String
+  type: String
+  display: String
+}
+```
+{% /tab %}
+{% /tabs %}
+
 ## See the available targets
 
 ```sh

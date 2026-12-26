@@ -1,0 +1,51 @@
+# Core concepts
+
+ModelHike turns a plain-text Source Model into validated, deterministic project scaffolds and lets you verify bounded behavior before you run generated code. This page maps the main concepts; each section links to the detailed guide or reference.
+
+{% cards %}
+{% card title="Write a model" href="/guides/model/" %}
+Define containers, modules, entities, fields, and relationships in a `.modelhike` file.
+{% /card %}
+{% card title="Generate code" href="/quickstart/" %}
+Select a blueprint and generate a React, NestJS, or Spring Boot scaffold.
+{% /card %}
+{% card title="Verify behavior" href="/model-lab/" %}
+Explore reachable states, counterexamples, and diagnostics in the browser model lab.
+{% /card %}
+{% card title="Look up syntax" href="/reference/dsl/" %}
+Read the canonical grammar for models, flows, rules, and templates.
+{% /card %}
+{% /cards %}
+
+## The source model
+
+A **container** groups modules and selects a **blueprint**, such as `#blueprint(web-react-app)`. A **module** holds the entities and APIs for one part of the application. An **entity** describes a record with fields; a field can be a primary key (`**`), required (`*`), or optional (`-`).
+
+Relationships use references such as `Reference@Requester`. ModelHike resolves those references during hydration and reports unresolved names as diagnostics.
+
+See [Architecture and domain models](/reference/dsl/model/) for the full grammar and [Write your first model](/guides/model/) for a guided example.
+
+## Validate and diagnose
+
+Validation runs the pipeline through load, parse, hydrate, annotation processing, and checks. It returns sorted diagnostics with source locations and suggestions where available. Start with `validate` and `preflight` in the [quickstart](/quickstart/), then use the [CLI reference](/reference/cli/) and [pipeline reference](/reference/pipeline/) for exact behavior and diagnostic codes.
+
+## Generate with blueprints
+
+A blueprint is a folder of templates and scripts that renders model objects into files. The official blueprints target:
+
+- **React**: Vite, React, and TypeScript (`web-react-app`)
+- **NestJS**: NestJS, TypeScript, and MongoDB (`api-nestjs-monorepo`)
+- **Spring Boot**: reactive Java and GraphQL (`api-springboot-monorepo`)
+
+See [Choose a blueprint](/blueprints/) and the [blueprint catalog](/blueprints/catalog/) for generated paths and supported operations.
+
+## Verify bounded behavior
+
+Flows, guards, field constraints, and supported rules lower into a canonical semantic IR. The explorer checks reachable states within configured bounds and reports counterexamples when an invariant is violated. The [model lab](/model-lab/) runs the same WebAssembly engine locally in your browser; the [verification reference](/reference/verification/) describes what each evidence level covers.
+
+## Where to go next
+
+1. Follow [Write your first model](/guides/model/) to build HelpDesk.
+2. Run the [complete HelpDesk example](/guides/helpdesk-example/) for a REST API.
+3. Try [the model lab](/model-lab/) to see a counterexample and fix it.
+4. Review [FAQ](/faq/) questions or look up a command in the [CLI reference](/reference/cli/).
