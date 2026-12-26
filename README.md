@@ -35,15 +35,15 @@ Fonts are self-hosted from `public/brand/`: Inter and Geist Mono latin variable 
 
 ## Verify the HelpDesk examples
 
-Build the CLI first, then run `bun --cwd docs run smoke` from the monorepo root. It validates the same HelpDesk model used throughout the site and compares the generated output byte for byte with the dry run for all three blueprints. It uses `bin/modelhike` by default. Set `MODELHIKE_CLI` to test another binary.
+Build the CLI first, then run `bun --cwd docs run smoke` from the monorepo root. It validates the same HelpDesk model used throughout the site and compares the generated output byte for byte with the dry run for all five blueprints. It uses `bin/modelhike` by default. Set `MODELHIKE_CLI` to test another binary.
 
 Run `bun --cwd docs run smoke -- --build-apps` to install dependencies and build the generated React and NestJS projects in the temporary workspace as well. The Spring Boot guide has the separate Java build command.
 
 Run `bun --cwd docs run smoke:model` to validate the HelpDesk tutorial directly from its code blocks and compare the published TypeScript examples with generated files. The check also exercises the illustrated REST operations, reference diagnostic, and workflow model edits.
 
-The model lab serves the canonical playground worker from `modelhike-blueprints/src/wasm/web` and the embedded WASM binary from the package submodules at build time. The static export serves both files from `lab-assets/`. The browser runs model checks locally in the worker and supports verification, simulation, the business specification, and blueprint file preview. Run `bun --cwd docs run smoke:lab` to verify the worker’s verification, specification, simulation, blueprint, and diagnostic paths against the embedded engine.
+The model lab serves the canonical playground worker from `modelhike-blueprints/src/wasm/web` and the embedded WASM binary from the package submodules at build time. The static export serves both files from `lab-assets/`. The browser runs model checks locally in the worker and supports verification, simulation, the business specification, blueprint file preview, and the generated portable JavaScript API and mock UI with a simulated in-memory store. Run `bun --cwd docs run smoke:lab` to verify the worker’s verification, specification, simulation, blueprint, JS API, and diagnostic paths against the embedded engine.
 
-Run `bun --cwd docs run smoke:ui` after a build to run the headless Playwright UI smoke. Install Chromium once with `bunx playwright install chromium`. The smoke covers static-first output, lazy search, blueprint tabs, the lab editor/evidence/simulation/blueprint flow, `Try in lab`, and mobile layout.
+Run `bun --cwd docs run smoke:ui` after a build to run the headless Playwright UI smoke. Install Chromium once with `bunx playwright install chromium`. The smoke covers static-first output, lazy search, blueprint tabs, the lab editor/evidence/simulation/blueprint flow, the API and UI runners, `Try in lab`, and mobile layout.
 
 Run `bun --cwd docs run smoke:playground` after building the CLI to exercise the standalone playground’s generated-files tree, lazy file fetch, blueprint override, and binary metadata.
 

@@ -43,6 +43,20 @@ const targets = [
     binaryFiles: new Set(['HelpDesk/gradle/wrapper/gradle-wrapper.jar']),
     buildWithBun: false,
   },
+  {
+    blueprint: 'playground-mock-backend-js',
+    count: 5,
+    entry: 'app.js',
+    contains: 'export function createApp',
+    buildWithBun: false,
+  },
+  {
+    blueprint: 'playground-mock-ui-js',
+    count: 5,
+    entry: 'index.html',
+    contains: 'ui.js',
+    buildWithBun: false,
+  },
 ];
 
 const workspace = mkdtempSync(join(tmpdir(), 'modelhike-docs-smoke-'));
