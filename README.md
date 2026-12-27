@@ -1,23 +1,23 @@
 # ModelHike documentation site
 
-The static site uses SolidJS, Markdoc, and Bun. Run these commands from the monorepo root using [Bun 1.5 or later](https://bun.sh/docs/installation).
+This repository is the dedicated ModelHike documentation site. It uses SolidJS, Markdoc, and Bun, and is linked into the ModelHike monorepo at `web/website-docs-markdoc`. The build reads package reference documentation and playground assets from that surrounding monorepo checkout; when using a separate documentation checkout, set `MODELHIKE_WORKSPACE` to the monorepo root. Use [Bun 1.5 or later](https://bun.sh/docs/installation).
 
 ```sh
 git submodule update --init --recursive
-cd docs
+cd web/website-docs-markdoc
 bun install --frozen-lockfile
 bun run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). From `docs/`, run `bun run build` to regenerate the static output in `out/`. `bun run preview` serves the existing export. Deploy `docs/out/` to a static host at the site root.
+Open [localhost:3000](http://localhost:3000). Run `bun run build` to regenerate the static output in `out/`. `bun run preview` serves the existing export. Deploy `out/` to a static host at the site root.
 
 ## Edit a page
 
-Write cross-package guides in `content/` and register their routes in `lib/pages.mjs`. Package reference routes in that manifest render the canonical Markdown files directly from `src/`. Update those files in their owning package and update the submodule revision when the changes are published.
+Write cross-package guides in `content/` and register their routes in `lib/pages.mjs`. Package reference routes in that manifest render canonical Markdown files directly from the monorepo's `src/` package checkouts. Update those files in their owning package and update the corresponding monorepo submodule revision when the changes are published.
 
 Pages support syntax-highlighted fenced code, tables, heading anchors, tabs (`{% tabs %}` / `{% tab title="..." %}`), and the `callout` and `step` Markdoc tags. Fenced code is highlighted by `lib/highlight.mjs` with the ModelHike palette for `modelhike`, `blood`, `sh`, `powershell`, `ts`, `json`, `graphql`, `teso`, and `ss`. Give each page a clear outcome, put prerequisites before the first command, and show the expected result after commands a reader should verify.
 
-Run `bun --cwd docs run check` to validate the Markdoc schema, internal routes, heading links, and syntax-highlighting round trips without building the site.
+Run `bun run check` to validate the Markdoc schema, internal routes, heading links, and syntax-highlighting round trips without building the site.
 
 ## Static-first rendering
 
@@ -35,17 +35,17 @@ Fonts are self-hosted from `public/brand/`: Inter and Geist Mono latin variable 
 
 ## Verify the HelpDesk examples
 
-Build the CLI first, then run `bun --cwd docs run smoke` from the monorepo root. It validates the same HelpDesk model used throughout the site and compares the generated output byte for byte with the dry run for all five blueprints. It uses `bin/modelhike` by default. Set `MODELHIKE_CLI` to test another binary.
+Build the CLI first, then run `bun run smoke` from this repository inside the monorepo. It validates the same HelpDesk model used throughout the site and compares the generated output byte for byte with the dry run for all five blueprints. It uses `bin/modelhike` in the monorepo root by default. Set `MODELHIKE_CLI` to test another binary.
 
-Run `bun --cwd docs run smoke -- --build-apps` to install dependencies and build the generated React and NestJS projects in the temporary workspace as well. The Spring Boot guide has the separate Java build command.
+Run `bun run smoke -- --build-apps` to install dependencies and build the generated React and NestJS projects in the temporary workspace as well. The Spring Boot guide has the separate Java build command.
 
-Run `bun --cwd docs run smoke:model` to validate the HelpDesk tutorial directly from its code blocks and compare the published TypeScript examples with generated files. The check also exercises the illustrated REST operations, reference diagnostic, and workflow model edits.
+Run `bun run smoke:model` to validate the HelpDesk tutorial directly from its code blocks and compare the published TypeScript examples with generated files. The check also exercises the illustrated REST operations, reference diagnostic, and workflow model edits.
 
-The model lab serves the canonical playground worker from `modelhike-blueprints/src/wasm/web` and the embedded WASM binary from the package submodules at build time. The static export serves both files from `lab-assets/`. The browser runs model checks locally in the worker and supports verification, simulation, the business specification, blueprint file preview, and the generated portable JavaScript API and mock UI with a simulated in-memory store. Run `bun --cwd docs run smoke:lab` to verify the worker’s verification, specification, simulation, blueprint, JS API, and diagnostic paths against the embedded engine.
+The model lab serves the canonical playground worker from `modelhike-blueprints/src/wasm/web` and the embedded WASM binary from the package submodules at build time. The static export serves both files from `lab-assets/`. The browser runs model checks locally in the worker and supports verification, simulation, the business specification, blueprint file preview, and the generated portable JavaScript API and mock UI with a simulated in-memory store. Run `bun run smoke:lab` to verify the worker’s verification, specification, simulation, blueprint, JS API, and diagnostic paths against the embedded engine.
 
-Run `bun --cwd docs run smoke:ui` after a build to run the headless Playwright UI smoke. Install Chromium once with `bunx playwright install chromium`. The smoke covers static-first output, lazy search, blueprint tabs, the lab editor/evidence/simulation/blueprint flow, the API and UI runners, `Try in lab`, and mobile layout.
+Run `bun run smoke:ui` after a build to run the headless Playwright UI smoke. Install Chromium once with `bunx playwright install chromium`. The smoke covers static-first output, lazy search, blueprint tabs, the lab editor/evidence/simulation/blueprint flow, the API and UI runners, `Try in lab`, and mobile layout.
 
-Run `bun --cwd docs run smoke:playground` after building the CLI to exercise the standalone playground’s generated-files tree, lazy file fetch, blueprint override, and binary metadata.
+Run `bun run smoke:playground` after building the CLI to exercise the standalone playground’s generated-files tree, lazy file fetch, blueprint override, and binary metadata.
 
 ## Visual theme
 

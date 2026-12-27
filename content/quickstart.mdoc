@@ -31,8 +31,8 @@ You should see `blood 0.0.22` and `ok: built modelhike_cli.main`. Run the next s
 ## Validate the model and check readiness
 
 ```sh
-bin/modelhike validate --input docs/public/examples/helpdesk.modelhike
-bin/modelhike preflight --input docs/public/examples/helpdesk.modelhike
+bin/modelhike validate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike
+bin/modelhike preflight --input web/website-docs-markdoc/public/examples/helpdesk.modelhike
 ```
 
 Validation should report `Valid: yes` and zero diagnostics. Preflight should report `Ready: yes` and show `HelpDesk → web-react-app`.
@@ -42,8 +42,8 @@ Validation should report `Valid: yes` and zero diagnostics. Preflight should rep
 ## Preview and generate the files
 
 ```sh
-bin/modelhike dry-run --input docs/public/examples/helpdesk.modelhike --container HelpDesk
-bin/modelhike generate --input docs/public/examples/helpdesk.modelhike \
+bin/modelhike dry-run --input web/website-docs-markdoc/public/examples/helpdesk.modelhike --container HelpDesk
+bin/modelhike generate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike \
   --container HelpDesk --output out/helpdesk-react
 ```
 

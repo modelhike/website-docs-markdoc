@@ -8,7 +8,7 @@ Run the commands from the repository root after [building the CLI](/quickstart/#
 
 ```sh
 bin/modelhike what-depends-on Requester \
-  --input docs/public/examples/helpdesk.modelhike \
+  --input web/website-docs-markdoc/public/examples/helpdesk.modelhike \
   --change rename --new-name Reporter --format json
 ```
 
@@ -18,13 +18,13 @@ Inspect `breakingChanges` for `Ticket.requester`. The report includes both the p
 
 ```sh
 mkdir -p out/helpdesk-review/revised
-sed 's/Requester/Reporter/g' docs/public/examples/helpdesk.modelhike \
+sed 's/Requester/Reporter/g' web/website-docs-markdoc/public/examples/helpdesk.modelhike \
   > out/helpdesk-review/revised/helpdesk.modelhike
 
 bin/modelhike validate --input out/helpdesk-review/revised/helpdesk.modelhike
 bin/modelhike inspect Ticket --input out/helpdesk-review/revised/helpdesk.modelhike
 
-bin/modelhike generate --input docs/public/examples/helpdesk.modelhike \
+bin/modelhike generate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike \
   --container HelpDesk --output out/helpdesk-review/before
 bin/modelhike generate --input out/helpdesk-review/revised/helpdesk.modelhike \
   --container HelpDesk --output out/helpdesk-review/after
@@ -42,7 +42,7 @@ Use the repository's pinned Blood version and a fresh checkout. After building t
 
 ```sh
 set -eu
-model=docs/public/examples/helpdesk.modelhike
+model=web/website-docs-markdoc/public/examples/helpdesk.modelhike
 mkdir -p out/helpdesk-ci
 
 bin/modelhike validate --input "$model" --format json \

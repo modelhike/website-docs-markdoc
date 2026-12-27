@@ -3,14 +3,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { helpdeskExample, siteRoot, workspaceRoot } from '../lib/paths.mjs';
 import Markdoc from '@markdoc/markdoc';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = workspaceRoot;
 const cli = resolve(root, process.env.MODELHIKE_CLI || 'bin/modelhike');
 
 function snippets(page, language) {
-  const ast = Markdoc.parse(readFileSync(join(root, 'docs/content', page), 'utf8'));
+  const ast = Markdoc.parse(readFileSync(join(siteRoot, 'content', page), 'utf8'));
   return [...ast.walk()]
     .filter((node) => node.type === 'fence' && node.attributes.language === language)
     .map((node) => node.attributes.content.trim());
@@ -105,7 +105,7 @@ try {
   const guarded = invariant.replace(unguardedTransitions, guardedTransitions);
   assert.notEqual(guarded, invariant, 'the transition edit applied');
   validate(guarded);
-  const fullExample = readFileSync(join(root, 'docs/public/examples/helpdesk.modelhike'), 'utf8');
+  const fullExample = readFileSync(helpdeskExample, 'utf8');
   assert.equal(fullExample.trim(), guarded.trim(), 'download matches the completed tutorial');
 
   console.log('Verified the HelpDesk lesson snippets, generated types and REST requests, reference diagnostic, and behavior model syntax.');

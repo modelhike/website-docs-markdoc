@@ -12,7 +12,7 @@ Generate the GraphQL version of the HelpDesk Support service. Use the same model
 Run from the repository root:
 
 ```sh
-bin/modelhike dry-run --input docs/public/examples/helpdesk.modelhike \
+bin/modelhike dry-run --input web/website-docs-markdoc/public/examples/helpdesk.modelhike \
   --container HelpDesk --blueprint api-springboot-monorepo
 ```
 
@@ -23,7 +23,7 @@ The preview lists **37 files**, including the Gradle wrapper and the Support Gra
 ## Generate and inspect the schema
 
 ```sh
-bin/modelhike generate --input docs/public/examples/helpdesk.modelhike \
+bin/modelhike generate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike \
   --container HelpDesk --blueprint api-springboot-monorepo --output out/helpdesk-spring
 
 cd out/helpdesk-spring/HelpDesk

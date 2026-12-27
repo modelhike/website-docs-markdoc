@@ -105,4 +105,4 @@ await Promise.all([
 
 await rm(output, { recursive: true, force: true });
 await rename(staging, output);
-console.log(`Exported ${pages.length} SolidJS pages and their Markdown versions to docs/out/.`);
+console.log(`Exported ${pages.length} SolidJS pages and their Markdown versions to out/.`);

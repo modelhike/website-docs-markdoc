@@ -3,11 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { helpdeskExample, workspaceRoot } from '../lib/paths.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = workspaceRoot;
 const cli = resolve(root, process.env.MODELHIKE_CLI || 'bin/modelhike');
-const input = ['--input', 'docs/public/examples/helpdesk.modelhike'];
+const input = ['--input', helpdeskExample];
 const extra = process.argv.slice(2);
 assert.ok(extra.every((arg) => ['--build-apps', '--build-node'].includes(arg)), 'Usage: smoke-examples.mjs [--build-apps]');
 const buildApps = extra.length > 0;

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { helpdeskExample, workspaceRoot } from '../lib/paths.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = workspaceRoot;
 const cli = resolve(root, process.env.MODELHIKE_CLI || 'bin/modelhike');
 const port = Number(process.env.SMOKE_PLAYGROUND_PORT || 3200);
 const origin = `http://127.0.0.1:${port}`;
@@ -14,7 +14,7 @@ if (!browserType) throw new Error(`Unsupported SMOKE_UI_BROWSER: ${browserName}`
 
 const server = spawn(cli, [
   'wasm-playground', '--no-open', '--port', String(port),
-  '--input', 'docs/public/examples/helpdesk.modelhike',
+  '--input', helpdeskExample,
 ], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
 
 async function waitForServer() {

@@ -4,7 +4,7 @@ Start with a single complete model, generate a NestJS service, and create and re
 
 ## Copy the complete model
 
-The repository includes the [complete model](/examples/helpdesk.modelhike) at `docs/public/examples/helpdesk.modelhike`. The commands below use that file directly. Copy the whole block if you'd like an editable version for your own project.
+The repository includes the [complete model](/examples/helpdesk.modelhike) at `web/website-docs-markdoc/public/examples/helpdesk.modelhike`. The commands below use that file directly. Copy the whole block if you'd like an editable version for your own project.
 
 {% helpdesk-model /%}
 
@@ -13,8 +13,8 @@ The repository includes the [complete model](/examples/helpdesk.modelhike) at `d
 On Windows, start with [Windows setup](/windows/). [Build the ModelHike CLI](/quickstart/#get-the-repository-and-build-modelhike) and make sure [Bun 1.5 or later](https://bun.sh/docs/installation) and MongoDB are available. Run from the repository root:
 
 ```sh
-bin/modelhike validate --input docs/public/examples/helpdesk.modelhike
-bin/modelhike generate --input docs/public/examples/helpdesk.modelhike \
+bin/modelhike validate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike
+bin/modelhike generate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike \
   --container HelpDesk --blueprint api-nestjs-monorepo \
   --output out/helpdesk-api
 cd out/helpdesk-api/HelpDesk

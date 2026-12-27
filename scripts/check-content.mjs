@@ -1,8 +1,10 @@
 import { readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { readPage } from '../lib/content.mjs';
 import { highlightCode } from '../lib/highlight.mjs';
 import { renderMarkdown } from '../lib/markdown.mjs';
 import { pages } from '../lib/pages.mjs';
+import { workspaceRoot } from '../lib/paths.mjs';
 
 const documents = new Map(pages.map((page) => [page.href, readPage(page)]));
 const issues = [];
@@ -39,9 +41,9 @@ for (const path of [
   'src/modelhike-cli/examples/helpdesk/helpdesk.modelhike',
   'src/modelhike-blueprints/examples/helpdesk/helpdesk.modelhike',
 ]) {
-  const copy = new URL(`../../${path}`, import.meta.url);
+  const copy = resolve(workspaceRoot, path);
   if (!statSync(copy, { throwIfNoEntry: false })?.isFile() || !helpdesk.equals(readFileSync(copy))) {
-    issues.push(`${path}: expected an exact copy of docs/public/examples/helpdesk.modelhike`);
+    issues.push(`${path}: expected an exact copy of public/examples/helpdesk.modelhike`);
   }
 }
 
