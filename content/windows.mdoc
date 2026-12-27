@@ -1,6 +1,6 @@
 # Windows setup
 
-Use Windows Subsystem for Linux (WSL) to build ModelHike and run the HelpDesk examples. The workspace build uses a POSIX shell through `scripts/workspace`.
+Use Windows Subsystem for Linux (WSL) to build ModelHike and run the HelpDesk examples. The workspace build uses `just` and the Blood devtools workspace overlay through a POSIX shell.
 
 ## Install WSL
 
@@ -14,8 +14,8 @@ Restart Windows, open Ubuntu, and create your Linux user when prompted. See [Mic
 
 ## Set up the toolchain in WSL
 
-1. Install Git and Clang 16 or newer in your Linux distribution.
-2. Download the Linux archive matching your WSL architecture from the [Blood 0.0.22 release](https://github.com/anomalyco/blood/releases/tag/v0.0.22). Add the directory containing the extracted `blood` binary to your Linux `PATH`.
+1. Install Git, Clang 16 or newer, and `just` 1.58.0 in your Linux distribution.
+2. Download the Linux archive matching your WSL architecture from the [Blood 0.0.25 release](https://github.com/anomalyco/blood/releases/tag/v0.0.25). Add the directory containing the extracted `blood` binary to your Linux `PATH`.
 3. If you plan to run the HelpDesk frontend or API, install [Bun 1.5 or later](https://bun.sh/docs/installation) inside WSL as well.
 
 In your WSL shell, check that the build tools are available:
@@ -26,8 +26,8 @@ clang --version
 blood --version
 ```
 
-Confirm that Blood reports `0.0.22`, then follow [Get the repository and build ModelHike](/quickstart/#get-the-repository-and-build-modelhike) in the same WSL shell.
+Confirm that Blood reports `0.0.25`, then follow [Get the repository and build ModelHike](/quickstart/#get-the-repository-and-build-modelhike) in the same WSL shell.
 
 ## Native Blood on Windows
 
-Blood 0.0.22 also ships an experimental native Windows x86-64 compiler. To try it, download the Windows ZIP from the [Blood release](https://github.com/anomalyco/blood/releases/tag/v0.0.22), extract it, and add the directory containing `blood.exe` to your Windows `PATH`. Open a new PowerShell window and run `blood --version`. The native ModelHike workspace build remains unverified.
+Blood 0.0.25 also ships an experimental native Windows x86-64 compiler. To try it, download the Windows ZIP from the [Blood release](https://github.com/anomalyco/blood/releases/tag/v0.0.25), extract it, and add the directory containing `blood.exe` to your Windows `PATH`. Open a new PowerShell window and run `blood --version`. The native ModelHike workspace build remains unverified.
