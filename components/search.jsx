@@ -1,7 +1,7 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 
 const suggestions = [
-  { title: 'Try the model lab', href: '/model-lab/' },
+  { title: 'Try Live Lab', href: '/lab/' },
   { title: 'Quickstart', href: '/quickstart/' },
   { title: 'CLI commands', href: '/reference/cli/' },
   { title: 'DSL specifications', href: '/reference/dsl/' },

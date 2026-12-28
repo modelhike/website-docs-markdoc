@@ -43,7 +43,7 @@ function CodeBlock({ children, 'data-language': language }) {
         <span>{languageLabels[language] || language || 'Code'}</span>
         <div class="code-actions">
           <button class="copy-button" type="button" data-copy="code-block">Copy</button>
-          {language === 'modelhike' && <a class="try-lab-link" href="/model-lab/" data-try-lab="true">Try in lab</a>}
+          {language === 'modelhike' && <a class="try-lab-link" href="/lab/" data-try-lab="true">Try in Live Lab</a>}
         </div>
       </div>
       <pre tabIndex={0}><code innerHTML={highlightCode(source, language)} /></pre>

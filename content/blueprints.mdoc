@@ -1,11 +1,9 @@
 # Choose a blueprint
 
-A blueprint controls the files ModelHike generates from a container. The CLI ships with these five targets. Each ships a `blueprint.json` capability manifest; `bin/modelhike list-blueprints --format json` reports its kind, language, playground mode, and supported features.
+A blueprint controls the files ModelHike generates from a container. Three public project blueprints are shown here. Live Lab's WASM runtime also embeds internal targets that are not standalone project blueprints. `modelhike list-blueprints --format json` reports CLI capability metadata, including runtime targets.
 
 | Blueprint | Use it to generate | Stack |
 | --- | --- | --- |
-| `playground-mock-backend-js` | A portable mock backend in JavaScript with simulated storage/HTTP/DB/notifications, including CRUD, validation, defaults, rules, flows, module-level APIs, DTO collections, push subscriptions, generated CodeLogic execution, lossless model document exposure, and coverage reporting | Plain JavaScript |
-| `playground-mock-ui-js` | A runnable browser UI mock with entity/DTO tables and forms, custom actions, queries, flow controls, UIViews, and activity events, backed by the Model Lab API bridge or `fetch('/api/v1')` | Plain JavaScript |
 | `api-nestjs-monorepo` | An API monorepo with CRUD operations | NestJS, TypeScript, MongoDB |
 | `api-springboot-monorepo` | A reactive API monorepo with GraphQL and custom operation stubs | Spring Boot, Java, GraphQL, Gradle |
 | `web-react-app` | A frontend scaffold with types, mock data, and model-driven services or views when declared | Vite, React, TypeScript |
@@ -94,36 +92,14 @@ input ReferenceInput {
 }
 ```
 {% /tab %}
-{% tab title="JavaScript UI" %}
-The `playground-mock-ui-js` blueprint generates a standalone browser UI mock:
-
-- `index.html` loads `styles.css` and `ui.js`.
-- `ui.js` embeds the lossless model document and semantic model and renders entity/DTO tables, create/edit/delete forms, custom action forms, custom-property queries, flow transitions, push subscriptions, UIView previews, and an activity log.
-- In the Model Lab **UI** tab, the generated files run in a sandboxed iframe and `window.ModelHikeApi.request(...)` is bridged to the worker's `playground-mock-backend-js` app. Standalone output falls back to `fetch('/api/v1')` and works alongside the generated backend `server.mjs`.
-
-```sh
-modelhike generate --input helpdesk.modelhike --container HelpDesk \
-  --blueprint playground-mock-ui-js --output out/ui
-```
-
-{% /tab %}
-{% tab title="JavaScript API" %}
-```js
-export const MODEL = {
-  "semantics": { /* entities, flows, rules from the model */ },
-  "apis": [ /* create, list, get-by-id, ... */ ]
-};
-
-// createApp().handle({ method: "POST", path: "/api/v1/ticket", body })
-// validates, applies rules and invariants, and stores in memory.
-```
-{% /tab %}
 {% /tabs %}
 
-## See the available targets
+## Inspect blueprint metadata
+
+The command includes capability metadata for internal WASM runtime targets as well as the public project blueprints above. Use the three public project blueprints for standalone generated applications.
 
 ```sh
-bin/modelhike list-blueprints
+modelhike list-blueprints --format json
 ```
 
 ## Select a blueprint
@@ -141,5 +117,3 @@ To change how a project renders, start with [Author a blueprint](/blueprints/aut
 - [Build the React frontend](/quickstart/)
 - [Run the NestJS API against MongoDB](/guides/nestjs/)
 - [Run the Spring Boot GraphQL service](/guides/springboot/)
-- Generate the portable JavaScript API with `--blueprint playground-mock-backend-js` and call it from the Model Lab’s API tab or from Node with `node server.mjs`
-- Generate the browser mock UI with `--blueprint playground-mock-ui-js` and run it from the Model Lab’s UI tab or serve it next to the generated backend

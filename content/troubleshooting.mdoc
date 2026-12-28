@@ -1,14 +1,14 @@
 # Troubleshooting
 
-## Blood refuses the workspace toolchain pin
+## Source build: Blood refuses the workspace toolchain pin
 
-Run `blood --version` and use **0.0.25** for this checkout. Newer compilers can reject the pin or the dependency lock. See the [quickstart prerequisites](/quickstart/#prerequisites).
+For a source build, run `blood --version` and use **0.0.25** for this checkout. Newer compilers can reject the pin or the dependency lock. A Homebrew-installed `modelhike` binary is self-contained and does not need Blood at runtime. See the [quickstart prerequisites](/quickstart/#install-the-cli).
 
-If a dependency error asks you to fetch packages, run `just workspace pkg fetch` from the repository root with the pinned compiler.
+If a source-build dependency error asks you to fetch packages, run `just workspace pkg fetch` from the monorepo root with the pinned compiler.
 
 ## Preflight can't find a blueprint
 
-Check the selected container's `#blueprint(name)` tag and compare the name with the output of `bin/modelhike list-blueprints`. When you pass `--blueprint` explicitly, include `--container` to identify the container to render.
+Check the selected container's `#blueprint(name)` tag and compare the name with the output of `modelhike list-blueprints`. When you pass `--blueprint` explicitly, include `--container` to identify the container to render.
 
 ## The generated index.html opens a blank page
 
@@ -22,7 +22,7 @@ bun --bun run dev
 
 ## The HelpDesk production build reports TS2304
 
-If the generated `src/types/Ticket.ts` contains an undeclared `Reference`, rebuild the CLI with the current blueprint, generate into a fresh output directory, and run `bun --bun run build` there. The generated `requester` property should use `Partial<import('./Requester').Requester>`.
+If the generated `src/types/Ticket.ts` contains an undeclared `Reference`, upgrade ModelHike and generate into a fresh output directory before running `bun --bun run build` there. With Homebrew, upgrade using `brew upgrade modelhike/tap/modelhike`; a source-built CLI should be rebuilt from its updated source. The generated `requester` property should use `Partial<import('./Requester').Requester>`.
 
 ## Find a model diagnostic
 
@@ -33,8 +33,8 @@ Run validation with `--format json` to see the diagnostic codes and any availabl
 For a HelpDesk model that refers to `Requesterr` when it declares `Requester`, use the JSON diagnostics to locate the property. Preview the repair, then apply the corrected spelling in your source.
 
 ```sh
-bin/modelhike validate --input path/to/model.modelhike --format json
-bin/modelhike fix --input path/to/model.modelhike --codes W301
+modelhike validate --input path/to/model.modelhike --format json
+modelhike fix --input path/to/model.modelhike --codes W301
 ```
 
 Rerun validation and preflight after you save the fix. The repair prints the corrected model. See the [fix command](/reference/cli/#fix) for exact behavior.

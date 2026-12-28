@@ -1,17 +1,16 @@
-# Open HelpDesk in the playground
+# Run the CLI playground locally
 
-Use the same [HelpDesk model](/examples/helpdesk.modelhike) as the generation guides. The offline playground starts with the ticket lifecycle loaded.
+The CLI can serve a separate offline WASM playground on localhost. This is a manual local workflow; the browser-based Live Lab is available directly in the [documentation site](/lab/).
 
 ## Start the playground
 
-After [building the CLI](/quickstart/#get-the-repository-and-build-modelhike), run this from the repository root:
+Install the CLI using the [Quickstart](/quickstart/#install-the-cli), then download the [HelpDesk model](/examples/helpdesk.modelhike) as `helpdesk.modelhike` by following [Get the example model](/quickstart/#get-the-example-model). Run this from the directory containing the file:
 
 ```sh
-bin/modelhike wasm-playground --no-open \
-  --input web/website-docs-markdoc/public/examples/helpdesk.modelhike
+modelhike wasm-playground --no-open --input helpdesk.modelhike
 ```
 
-Open [http://127.0.0.1:4801](http://127.0.0.1:4801). The fixture menu should select `web/website-docs-markdoc/public/examples/helpdesk`. The editor begins with the `HelpDesk` container, and the state graph includes `OPEN`, `IN_PROGRESS`, and `RESOLVED`. Open **Spec & Code → Generated files** to browse the React, NestJS, or Spring Boot output; click a file to fetch its content.
+Open [http://127.0.0.1:4801](http://127.0.0.1:4801). The fixture menu should select `helpdesk`. The editor begins with the `HelpDesk` container, and the state graph includes `OPEN`, `IN_PROGRESS`, and `RESOLVED`. Open **Spec & Code → Generated files** to browse the React, NestJS, or Spring Boot output; click a file to fetch its content.
 
 {% callout title="An older playground session is already running" %}
 Stop that command with Ctrl-C, start the command above, and refresh the browser. To keep both sessions, add `--port 4802` to the HelpDesk command and open [http://127.0.0.1:4802](http://127.0.0.1:4802).
@@ -19,6 +18,6 @@ Stop that command with Ctrl-C, start the command above, and refresh the browser.
 
 ## Load your own HelpDesk edits
 
-To test the file you wrote, pass its path to the same command. For the modeling tutorial, use `--input out/learn-modeling/helpdesk.modelhike`. You can also paste your edits into **Model source** and run verification in the browser.
+Pass the model's path to the same command. For the modeling tutorial, use `--input out/learn-modeling/helpdesk.modelhike`. The local playground editor can also accept pasted edits for verification and simulation.
 
-[Verify the HelpDesk lifecycle](/guides/verify/) · [Playground command reference](/reference/cli/#wasm-playground)
+[Verify the HelpDesk lifecycle in Live Lab](/guides/verify/) · [CLI playground command reference](/reference/cli/#wasm-playground)

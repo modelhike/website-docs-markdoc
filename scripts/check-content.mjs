@@ -58,9 +58,9 @@ for (const { page, headings, links, issues: contentIssues, tree } of documents.v
     }
   });
   const headingCount = headings.filter(({ level }) => level === 1).length;
-  const expectedHeadings = page.href === '/' || page.href === '/model-lab/' ? 0 : 1;
+  const expectedHeadings = page.href === '/' || page.href === '/lab/' ? 0 : 1;
   if (headingCount !== expectedHeadings) {
-    issues.push(`${page.source}: expected ${page.href === '/' ? 'no Markdown H1 (the hero sets it)' : page.href === '/model-lab/' ? 'no Markdown H1 (the lab is the page content)' : 'one H1'}`);
+    issues.push(`${page.source}: expected ${page.href === '/' ? 'no Markdown H1 (the hero sets it)' : page.href === '/lab/' ? 'no Markdown H1 (the lab is the page content)' : 'one H1'}`);
   }
   for (const link of links) {
     if ((!link.startsWith('/') && !link.startsWith('#')) || link.startsWith('//')) continue;

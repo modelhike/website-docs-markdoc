@@ -51,9 +51,9 @@ try {
   assert.equal(await page.locator('#docs-page').count(), 0, 'static pages must not embed docs-page JSON');
   assert.ok(await page.locator('.code-block code span').count() > 0, 'code blocks should be highlighted');
   assert.equal(await page.locator('.search-island, #search-island').count(), 1);
-  assert.equal(await page.locator('.desktop-nav a[href="/model-lab/"]').count(), 0, 'Model Lab should not be duplicated in the sidebar');
-  assert.equal(await page.locator('.mobile-navigation a[href="/model-lab/"]').count(), 0, 'Model Lab should not be duplicated in mobile navigation');
-  assert.equal(await page.locator('.masthead-nav a[href="/model-lab/"]').count(), 1, 'Model Lab remains available from the masthead');
+  assert.equal(await page.locator('.desktop-nav a[href="/lab/"]').count(), 0, 'Live Lab should not be duplicated in the sidebar');
+  assert.equal(await page.locator('.mobile-navigation a[href="/lab/"]').count(), 0, 'Live Lab should not be duplicated in mobile navigation');
+  assert.equal(await page.locator('.masthead-nav a[href="/lab/"]').count(), 1, 'Live Lab remains available from the masthead');
 
   // Page actions and copy feedback.
   if (supportsClipboard) {
@@ -81,7 +81,7 @@ try {
   await page.locator('.search-dialog[open]').waitFor({ state: 'detached' });
   await page.keyboard.press(shortcut);
   await page.locator('.search-dialog[open]').waitFor();
-  await input.fill('model lab');
+  await input.fill('live lab');
   await page.locator('.search-results [role="option"]').first().waitFor();
   await page.waitForFunction(() => document.querySelectorAll('.search-results mark').length > 0);
   assert.ok(await page.locator('.search-results mark').count() > 0, 'search results should highlight matches');
@@ -91,10 +91,10 @@ try {
   await page.keyboard.press('ArrowUp');
   assert.equal(await page.locator('.search-results [role="option"]').nth(0).getAttribute('aria-selected'), 'true');
   await page.keyboard.press('Enter');
-  await page.waitForURL((url) => url.pathname === '/model-lab/');
-  assert.ok(firstHref.startsWith('/model-lab/'), 'first search result should point at the model lab');
+  await page.waitForURL((url) => url.pathname === '/lab/');
+  assert.ok(firstHref.startsWith('/lab/'), 'first search result should point at Live Lab');
 
-  // Model lab island, editor, and evidence tabs.
+  // Live Lab island, editor, and evidence tabs.
   await page.locator('#model-lab-island[data-hydrated="true"]').waitFor();
   const textarea = page.locator('#lab-model');
   const initialSource = await textarea.inputValue();
@@ -141,10 +141,10 @@ try {
   await page.locator('.lab-run-button').click();
   await page.locator('.lab-verdict').filter({ hasText: 'Verified within bounds' }).waitFor();
   assert.equal(await page.locator('.lab-metrics dd').count(), 4);
-  assert.equal(await page.locator('.desktop-nav').count(), 0, 'model lab should not render the docs sidebar');
-  assert.equal(await page.locator('.breadcrumb-bar').count(), 0, 'model lab should not render breadcrumbs');
-  assert.equal(await page.locator('.doc-content h1').count(), 0, 'model lab should not render the docs title');
-  assert.equal(await page.locator('.lab-page #model-lab-island').count(), 1, 'model lab should render the lab in its own page layout');
+  assert.equal(await page.locator('.desktop-nav').count(), 0, 'Live Lab should not render the docs sidebar');
+  assert.equal(await page.locator('.breadcrumb-bar').count(), 0, 'Live Lab should not render breadcrumbs');
+  assert.equal(await page.locator('.doc-content h1').count(), 0, 'Live Lab should not render the docs title');
+  assert.equal(await page.locator('.lab-page #model-lab-island').count(), 1, 'Live Lab should render in its own page layout');
   assert.ok((await page.locator('.lab-pane-analysis .lab-tab-hint').textContent()).includes('Explore reachable states'));
   if (supportsClipboard) {
     await page.locator('.lab-panel-title .copy-button').nth(1).click();
@@ -254,7 +254,7 @@ try {
     return status.includes('HTTP 200') && response.includes('"lifecycles"') && !response.includes('API smoke ticket');
   }, null, { timeout: 60000 });
 
-  // UI runner: generated playground-mock-ui-js in a sandboxed iframe bridged to the worker API.
+  // UI runner: generated browser UI in a sandboxed iframe bridged to the worker API.
   await tabs.filter({ hasText: 'UI' }).click();
   await page.locator('.lab-ui-frame').waitFor({ timeout: 60000 });
   const frame = page.frameLocator('.lab-ui-frame');
@@ -335,18 +335,18 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.lab-timeline-step').length > 1);
   assert.ok((await page.locator('.lab-sim-status').textContent()).includes('Invariant violated'));
 
-  // Try in lab handoff.
+  // Try in Live Lab handoff.
   await page.goto(`${origin}/guides/model/`);
   const labBlock = page.locator('.code-block').filter({ has: page.locator('.try-lab-link') }).nth(1);
   const snippet = await labBlock.locator('pre code').textContent();
   await labBlock.locator('.try-lab-link').click();
-  await page.waitForURL((url) => url.pathname === '/model-lab/');
+  await page.waitForURL((url) => url.pathname === '/lab/');
   await page.locator('#model-lab-island[data-hydrated="true"]').waitFor();
   assert.equal(await page.locator('#lab-model').inputValue(), snippet);
   assert.equal(await page.locator('.lab-scenarios .lab-custom-scenario').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.evaluate(() => sessionStorage.getItem('modelhike:lab-source')), null);
 
-  // Try in lab from the home hero example.
+  // Try in Live Lab from the home hero example.
   await page.goto(`${origin}/`);
   assert.equal(await page.locator('.pipeline .pipeline-stage').count(), 4);
   assert.equal(await page.locator('.card-grid-bento .task-card').count(), 3);
@@ -354,20 +354,20 @@ try {
   const heroBlock = page.locator('.hero-example .code-block').filter({ has: page.locator('.try-lab-link') });
   const heroSnippet = await heroBlock.locator('pre code').textContent();
   await heroBlock.locator('.try-lab-link').click();
-  await page.waitForURL((url) => url.pathname === '/model-lab/');
+  await page.waitForURL((url) => url.pathname === '/lab/');
   await page.locator('#model-lab-island[data-hydrated="true"]').waitFor();
   assert.equal(await page.locator('#lab-model').inputValue(), heroSnippet);
 
   // Blueprint tabs.
   await page.goto(`${origin}/blueprints/`);
   const blueprintTabs = page.locator('[data-tabs] [role="tab"]');
-  assert.equal(await blueprintTabs.count(), 5);
+  assert.deepEqual((await blueprintTabs.allTextContents()).map((text) => text.trim()), ['React', 'NestJS', 'Spring Boot']);
   await blueprintTabs.first().focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await blueprintTabs.nth(1).getAttribute('aria-selected'), 'true');
   await page.keyboard.press('End');
-  assert.equal(await blueprintTabs.nth(4).getAttribute('aria-selected'), 'true');
-  assert.equal(await page.locator('[data-tabs] [role="tabpanel"]').nth(4).isVisible(), true);
+  assert.equal(await blueprintTabs.nth(2).getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator('[data-tabs] [role="tabpanel"]').nth(2).isVisible(), true);
 
   // Mobile layout: TOC + no horizontal overflow.
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -386,7 +386,7 @@ try {
   await mobilePage.goto(`${origin}/`);
   assert.equal(await mobilePage.locator('.pipeline').isVisible(), true);
   assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'home should not overflow horizontally');
-  await mobilePage.goto(`${origin}/model-lab/`);
+  await mobilePage.goto(`${origin}/lab/`);
   await mobilePage.locator('#model-lab-island[data-hydrated="true"]').waitFor();
   assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'lab should not overflow horizontally');
   const boxes = await mobilePage.evaluate(() => {

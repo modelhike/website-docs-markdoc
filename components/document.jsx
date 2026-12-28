@@ -5,12 +5,12 @@ const topNavigation = [
   { title: 'Guides', href: '/guides/model/' },
   { title: 'Reference', href: '/reference/cli/' },
   { title: 'Blueprints', href: '/blueprints/' },
-  { title: 'Model lab', href: '/model-lab/' },
+  { title: 'Live Lab', href: '/lab/' },
 ];
 
 function sectionFor(page, group) {
   if (!page || page.href === '/') return null;
-  if (page.href === '/model-lab/') return 'Model lab';
+  if (page.href === '/lab/') return 'Live Lab';
   if (page.href.startsWith('/blueprints/')) return 'Blueprints';
   if (page.href.startsWith('/reference/') || group?.title === 'Reference' || group?.title === 'Package internals') return 'Reference';
   return 'Guides';
@@ -69,7 +69,7 @@ function Masthead({ page, group, islands }) {
           ModelHike <span class="brand-docs">Docs</span>
         </a>
         <div id="search-island" class="island" innerHTML={islands.searchHtml} />
-        <a class="github-link" href="https://github.com/modelhike/modelhike-monorepo">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="github-link" href="https://github.com/modelhike/modelhike">GitHub <span aria-hidden="true">↗</span></a>
       </div>
       <nav class="masthead-nav" aria-label="Primary">
         {topNavigation.map((item) => (
@@ -161,7 +161,7 @@ export function Document({ page, headings, tree, source, markdown, islands = { s
   const group = groups.find(({ pages }) => pages.some(({ href }) => href === page.href
     || (href === '/reference/dsl/' && page.href.startsWith(href))));
   const isSpecification = page.href !== '/reference/dsl/' && page.href.startsWith('/reference/dsl/');
-  const isLab = page.href === '/model-lab/';
+  const isLab = page.href === '/lab/';
 
   if (isLab) {
     return (
@@ -231,7 +231,7 @@ export function NotFound({ islands = { searchHtml: '' } }) {
             <li><a href="/">Documentation home</a></li>
             <li><a href="/quickstart/">Quickstart</a></li>
             <li><a href="/concepts/">Core concepts</a></li>
-            <li><a href="/model-lab/">Try the model lab</a></li>
+            <li><a href="/lab/">Try Live Lab</a></li>
             <li><a href="/reference/cli/">CLI reference</a></li>
           </ul>
         </main>

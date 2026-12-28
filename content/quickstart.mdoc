@@ -1,55 +1,70 @@
 # Quickstart
 
-Build the ModelHike CLI, validate the [HelpDesk model](/examples/helpdesk.modelhike), and generate and run a React scaffold. HelpDesk defines requesters, tickets, and a ticket lifecycle. Its container selects the `web-react-app` blueprint.
+Install ModelHike with Homebrew, validate a model, and generate a React scaffold. HelpDesk defines requesters, tickets, and a ticket lifecycle. Its container selects the `web-react-app` blueprint.
 
-## Prerequisites
+Want to try it before installing? [Open Live Lab](/lab/) to edit HelpDesk and run the browser-based WASM engine.
 
-- Blood **0.0.25** and Clang **16 or newer**. Get the build for your platform from the [pinned Blood release](https://github.com/anomalyco/blood/releases/tag/v0.0.25).
-- `just` **1.58.0** and a POSIX shell on macOS arm64, Linux x86-64-v3 or arm64, or Windows with WSL. If you’re on Windows, follow the [Windows setup guide](/windows/) before starting Step 1.
-- [Bun 1.5 or later](https://bun.sh/docs/installation) for installing and running the generated frontend.
+## Install the CLI
 
-{% step number=1 %}
-## Get the repository and build ModelHike
+### Requirements
 
-Run these commands from a directory where you keep your projects. If you already have a clone, enter it and start with `git submodule update`.
+- [Homebrew](https://brew.sh/). On Windows, use WSL and [install Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux).
+- Blood **0.0.25** is required while Homebrew builds the CLI. The installed `modelhike` executable is self-contained and does not need Blood at runtime.
+- [Bun 1.5 or later](https://bun.sh/docs/installation) is needed to install and run the generated React frontend.
+
+The formula supports macOS 15 or later on Apple Silicon and Linux x86-64/arm64 through Homebrew on Linux. Intel macOS and native Windows are not supported. For Windows, follow the [WSL setup guide](/windows/).
+
+Install Blood 0.0.25 with its official installer:
 
 ```sh
-git clone https://github.com/modelhike/modelhike-monorepo.git
-cd modelhike-monorepo
-git submodule update --init --recursive
-
+curl -fsSLO https://raw.githubusercontent.com/anomalyco/blood/v0.0.25/tools/install/install.sh
+sh install.sh --version 0.0.25
+export PATH="$HOME/.blood/bin:$PATH"
 blood --version
-just workspace pkg fetch
-just build-cli
 ```
 
-You should see `blood 0.0.25` and `ok: built modelhike_cli.main`. Run the next steps from the repository root.
-{% /step %}
+Then install ModelHike and initialize Homebrew in this shell:
 
-{% step number=2 %}
+```sh
+brew install modelhike/tap/modelhike
+eval "$(brew shellenv)"
+modelhike --help
+```
+
+If Blood 0.0.25 is missing, `brew install` stops and prints these installer instructions. If `modelhike` is not found, run `eval "$(brew shellenv)"` in the current shell. Add the relevant `export` and `eval` lines to your shell startup file if you want them in future terminals.
+
+### Get the example model
+
+Download the same HelpDesk model used in the guides:
+
+```sh
+curl -fsSL https://docs.modelhike.com/examples/helpdesk.modelhike -o helpdesk.modelhike
+```
+
+{% step number=1 %}
 ## Validate the model and check readiness
 
 ```sh
-bin/modelhike validate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike
-bin/modelhike preflight --input web/website-docs-markdoc/public/examples/helpdesk.modelhike
+modelhike validate --input helpdesk.modelhike
+modelhike preflight --input helpdesk.modelhike
 ```
 
 Validation should report `Valid: yes` and zero diagnostics. Preflight should report `Ready: yes` and show `HelpDesk → web-react-app`.
 {% /step %}
 
-{% step number=3 %}
+{% step number=2 %}
 ## Preview and generate the files
 
 ```sh
-bin/modelhike dry-run --input web/website-docs-markdoc/public/examples/helpdesk.modelhike --container HelpDesk
-bin/modelhike generate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike \
+modelhike dry-run --input helpdesk.modelhike --container HelpDesk
+modelhike generate --input helpdesk.modelhike \
   --container HelpDesk --output out/helpdesk-react
 ```
 
-The preview reports `Preview files: 12` and `Persisted: no`. Generation writes the 12 files under `out/helpdesk-react/HelpDesk/`, including `src/types/Requester.ts`, `src/types/Ticket.ts`, and `src/data/mockData.ts`.
+The preview reports `Preview files: 12` and `Persisted: no`. Generation writes the files under `out/helpdesk-react/HelpDesk/`, including the model-driven React types and mock data.
 {% /step %}
 
-{% step number=4 %}
+{% step number=3 %}
 ## Run the generated frontend
 
 ```sh
@@ -58,15 +73,14 @@ bun install
 bun --bun run dev
 ```
 
-Open the local URL Vite prints, typically [http://localhost:5173/](http://localhost:5173/). The React blueprint gives the scaffold the default heading **Example App**. The HelpDesk domain types are in `src/types/Requester.ts` and `src/types/Ticket.ts`. Vite compiles the React entry point when the browser requests it.
+Open the local URL Vite prints, typically [http://localhost:5173/](http://localhost:5173/). The React blueprint gives the scaffold the default heading **Example App**.
 
 {% callout title="Opening the HTML file directly?" %}
-Open the address from Vite in your browser. The generated `index.html` loads `/src/main.tsx`, a TypeScript module that needs Vite.
+Open the address from Vite in your browser. The generated `index.html` loads a TypeScript module that needs Vite.
 {% /callout %}
-
 {% /step %}
 
-{% step number=5 %}
+{% step number=4 %}
 ## Build the production bundle
 
 Stop the Vite development server with Ctrl-C, then run this from the same directory:
@@ -77,9 +91,21 @@ bun --bun run preview
 ```
 
 A successful build writes `dist/index.html` and bundled assets. Open the preview URL printed by Vite, typically [http://localhost:4173/](http://localhost:4173/).
-
 {% /step %}
+
+## Build from source
+
+Contributors can build the CLI from the monorepo. This path requires Blood **0.0.25**, Clang **16 or newer**, `just` **1.58.0**, Git, and a POSIX shell:
+
+```sh
+git clone https://github.com/modelhike/modelhike-monorepo.git
+cd modelhike-monorepo
+git submodule update --init --recursive
+just workspace pkg fetch
+just build-cli
+bin/modelhike --help
+```
 
 ## Read next
 
-[Write the HelpDesk model yourself](/guides/model/), [run its REST API](/guides/helpdesk-example/), or [verify the ticket lifecycle](/playground/).
+[Write the HelpDesk model yourself](/guides/model/), [run its REST API](/guides/helpdesk-example/), or [verify its lifecycle in Live Lab](/guides/verify/). To run the distinct CLI-served WASM playground manually, see [Run the CLI playground locally](/playground/).

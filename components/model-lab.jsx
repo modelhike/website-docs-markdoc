@@ -783,7 +783,7 @@ function UiPanel(props) {
     <div class="lab-ui">
       <div class="lab-ui-toolbar">
         <button type="button" class="lab-btn" disabled={props.busy} onClick={props.onReload}>{props.busy ? 'Generating…' : 'Reload UI'}</button>
-        <span class="lab-muted">Runs the generated playground-mock-ui-js UI in a sandboxed iframe; API calls are bridged to the worker mock backend.</span>
+        <span class="lab-muted">Runs a generated browser UI in a sandboxed iframe; API calls are bridged to the worker mock backend.</span>
       </div>
       {props.error && <p class="lab-status" role="alert">{props.error}</p>}
       {props.busy && <p class="lab-status" role="status">Generating mock UI…</p>}

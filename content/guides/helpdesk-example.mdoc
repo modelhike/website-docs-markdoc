@@ -1,20 +1,26 @@
 # Run the complete HelpDesk example
 
-Start with a single complete model, generate a NestJS service, and create and retrieve a ticket linked to a real requester. [Try the model lab](/model-lab/) to run the same model’s lifecycle and urgency checks directly in your browser.
+Start with a single complete model, generate a NestJS service, and create and retrieve a ticket linked to a real requester. [Try Live Lab](/lab/) to run the same model’s lifecycle and urgency checks directly in your browser.
 
 ## Copy the complete model
 
-The repository includes the [complete model](/examples/helpdesk.modelhike) at `web/website-docs-markdoc/public/examples/helpdesk.modelhike`. The commands below use that file directly. Copy the whole block if you'd like an editable version for your own project.
+Download the [complete model](/examples/helpdesk.modelhike) into your project directory:
+
+```sh
+curl -fsSL https://docs.modelhike.com/examples/helpdesk.modelhike -o helpdesk.modelhike
+```
+
+The block below shows the same model if you want to inspect or edit it.
 
 {% helpdesk-model /%}
 
 ## Generate and build the API
 
-On Windows, start with [Windows setup](/windows/). [Build the ModelHike CLI](/quickstart/#get-the-repository-and-build-modelhike) and make sure [Bun 1.5 or later](https://bun.sh/docs/installation) and MongoDB are available. Run from the repository root:
+On Windows, start with [Windows setup](/windows/). Install the CLI using the [quickstart instructions](/quickstart/#install-the-cli), then make sure [Bun 1.5 or later](https://bun.sh/docs/installation) and MongoDB are available. Run from the directory containing `helpdesk.modelhike`:
 
 ```sh
-bin/modelhike validate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike
-bin/modelhike generate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike \
+modelhike validate --input helpdesk.modelhike
+modelhike generate --input helpdesk.modelhike \
   --container HelpDesk --blueprint api-nestjs-monorepo \
   --output out/helpdesk-api
 cd out/helpdesk-api/HelpDesk
@@ -22,7 +28,7 @@ bun install
 bun --bun run build
 ```
 
-Validation should report `Valid: yes`. The explicit blueprint flag selects NestJS for this run. The source model's default `web-react-app` target still works for generating the frontend types. The NestJS run writes **52 files**, including request examples in `apps/support/src/ticket/requests.http`.
+Validation should report `Valid: yes`. The explicit blueprint flag selects NestJS for this run. The source model's default `web-react-app` target still works for generating the frontend types. The generated project includes request examples in `apps/support/src/ticket/requests.http`.
 
 ## Start MongoDB and the Support service
 
@@ -93,6 +99,6 @@ The response contains the stored ticket. Stop the API and MongoDB with Ctrl-C wh
 
 ## Verify the lifecycle in the same model
 
-Run the [playground command for HelpDesk](/playground/#start-the-playground). The same file loads automatically. Click **Verify**. With the default bounds, the three lifecycle states are reachable and the guards block negative urgency inputs. Switch to **Simulate** to step from `OPEN` to `RESOLVED` as an agent.
+Open [Live Lab](/lab/) to verify the same model in your browser. Click **Run**, then inspect **Verification**. With the default bounds, the three lifecycle states are reachable and the guards block negative urgency inputs. Switch to **Simulate** to step from `OPEN` to `RESOLVED` as an agent.
 
-Use the REST service for persistence and the playground for lifecycle verification. The three generated ticket endpoints handle create, list, and get-by-ID.
+Use the REST service for persistence and Live Lab for lifecycle verification. The three generated ticket endpoints handle create, list, and get-by-ID. For the separate local CLI-served WASM playground, see [Run the CLI playground locally](/playground/).

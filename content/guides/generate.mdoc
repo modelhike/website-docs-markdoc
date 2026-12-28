@@ -1,13 +1,13 @@
 # Generate and inspect files
 
-Preview a container before writing its generated files. Run these examples from the repository root after [building the CLI](/quickstart/#get-the-repository-and-build-modelhike).
+Preview a container before writing its generated files. Install the CLI with the [quickstart instructions](/quickstart/#install-the-cli), then follow [Get the example model](/quickstart/#get-the-example-model) to download `helpdesk.modelhike`.
 
 ## Check the input
 
 Give ModelHike a model file or a directory of model files. For directory input, it loads the models in deterministic order and picks up nearby `common.modelhike` and `main.tconfig` support files.
 
 ```sh
-bin/modelhike preflight --input web/website-docs-markdoc/public/examples/helpdesk.modelhike
+modelhike preflight --input helpdesk.modelhike
 ```
 
 Check that preflight reports `Ready: yes` and the intended blueprint appears next to your container. For input from stdin or details on support files, see [input resolution](/reference/cli/#input-resolution).
@@ -15,7 +15,7 @@ Check that preflight reports `Ready: yes` and the intended blueprint appears nex
 ## Preview the output
 
 ```sh
-bin/modelhike dry-run --input web/website-docs-markdoc/public/examples/helpdesk.modelhike --container HelpDesk
+modelhike dry-run --input helpdesk.modelhike --container HelpDesk
 ```
 
 Add `--format json` for automation. The result includes `files`, `diagnostics`, and `persisted`.
@@ -23,7 +23,7 @@ Add `--format json` for automation. The result includes `files`, `diagnostics`, 
 ## Write the files
 
 ```sh
-bin/modelhike generate --input web/website-docs-markdoc/public/examples/helpdesk.modelhike \
+modelhike generate --input helpdesk.modelhike \
   --container HelpDesk --output out/helpdesk-react
 ```
 
