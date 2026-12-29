@@ -2,7 +2,7 @@
 
 ## Source build: Blood refuses the workspace toolchain pin
 
-For a source build, run `blood --version` and use **0.0.25** for this checkout. Newer compilers can reject the pin or the dependency lock. A Homebrew-installed `modelhike` binary is self-contained and does not need Blood at runtime. See the [quickstart prerequisites](/quickstart/#install-the-cli).
+For a source build, run `blood --version`; use the toolchain pinned by this checkout (Blood selects it automatically). Overriding the pin with a newer compiler can reject the pin or the dependency lock. A Homebrew-installed `modelhike` binary is self-contained and does not need Blood at runtime. See the [quickstart prerequisites](/quickstart/#install-the-cli).
 
 If a source-build dependency error asks you to fetch packages, run `just workspace pkg fetch` from the monorepo root with the pinned compiler.
 

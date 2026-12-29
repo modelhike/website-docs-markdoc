@@ -9,16 +9,15 @@ Want to try it before installing? [Open Live Lab](/lab/) to edit HelpDesk and ru
 ### Requirements
 
 - [Homebrew](https://brew.sh/). On Windows, use WSL and [install Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux).
-- Blood **0.0.25** is required while Homebrew builds the CLI. The installed `modelhike` executable is self-contained and does not need Blood at runtime.
+- Blood is required while Homebrew builds the CLI (any recent version; the build selects the pinned toolchain). The installed `modelhike` executable is self-contained and does not need Blood at runtime.
 - [Bun 1.5 or later](https://bun.sh/docs/installation) is needed to install and run the generated React frontend.
 
 The formula supports macOS 15 or later on Apple Silicon and Linux x86-64/arm64 through Homebrew on Linux. Intel macOS and native Windows are not supported. For Windows, follow the [WSL setup guide](/windows/).
 
-Install Blood 0.0.25 with its official installer:
+Install Blood with its official installer:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/anomalyco/blood/v0.0.25/tools/install/install.sh
-sh install.sh --version 0.0.25
+curl -fsSL https://blood-lang.org/install.sh | sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ```
@@ -31,7 +30,7 @@ eval "$(brew shellenv)"
 modelhike --help
 ```
 
-If Blood 0.0.25 is missing, `brew install` stops and prints these installer instructions. If `modelhike` is not found, run `eval "$(brew shellenv)"` in the current shell. Add the relevant `export` and `eval` lines to your shell startup file if you want them in future terminals.
+If Blood is missing, `brew install` stops and prints installer instructions. If `modelhike` is not found, run `eval "$(brew shellenv)"` in the current shell. Add the relevant `export` and `eval` lines to your shell startup file if you want them in future terminals.
 
 ### Get the example model
 
@@ -95,7 +94,7 @@ A successful build writes `dist/index.html` and bundled assets. Open the preview
 
 ## Build from source
 
-Contributors can build the CLI from the monorepo. This path requires Blood **0.0.25**, Clang **16 or newer**, `just` **1.58.0**, Git, and a POSIX shell:
+Contributors can build the CLI from the monorepo. This path requires Blood, Clang **16 or newer**, `just` **1.58.0**, Git, and a POSIX shell. The checkout pins its compiler; Blood downloads the pinned toolchain on first use:
 
 ```sh
 git clone https://github.com/modelhike/modelhike-monorepo.git
