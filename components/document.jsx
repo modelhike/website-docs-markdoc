@@ -64,7 +64,7 @@ function Masthead({ page, group, islands }) {
   return (
     <header class="masthead">
       <div class="masthead-inner">
-        <a class="wordmark" href="/" aria-label="ModelHike documentation home">
+        <a class="wordmark" href="https://www.modelhike.com/" aria-label="ModelHike home">
           <span class="brand-icon" aria-hidden="true" />
           ModelHike <span class="brand-docs">Docs</span>
         </a>
